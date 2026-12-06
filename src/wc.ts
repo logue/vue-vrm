@@ -7,6 +7,12 @@ import { renderVrmCanvas } from '@/helpers/renderVrmCanvas';
 export { Meta } from '@/types/Meta';
 export type { VrmCanvasExposed } from '@/types/VrmCanvasExposed';
 export type {
+  VrmAmbientLightState,
+  VrmCameraState,
+  VrmDirectionalLightState,
+  VrmSceneState
+} from '@/types/VrmSceneState';
+export type {
   VrmAutoBlinkOptions,
   VrmExpressionNames,
   VrmExpressions

@@ -55,18 +55,24 @@ description: vue-vrm 组件实例暴露的方法，用于播放控制、截图�
 
 ## three.js 对象
 
-| 方法            | 返回值                           | 说明                       |
-| --------------- | -------------------------------- | -------------------------- |
-| `getVrm()`      | `VRM \| undefined`               | 已加载的 VRM。             |
-| `getScene()`    | `Scene \| undefined`             | 场景。                     |
-| `getCamera()`   | `PerspectiveCamera \| undefined` | 相机。                     |
-| `getRenderer()` | `WebGLRenderer \| undefined`     | 渲染器。                   |
-| `getMixer()`    | `AnimationMixer \| undefined`    | 加载动画期间的动画混合器。 |
-| `getCanvas()`   | `HTMLCanvasElement \| undefined` | `<canvas>` 元素。          |
+| 方法               | 返回值                           | 说明                       |
+| ------------------ | -------------------------------- | -------------------------- |
+| `getVrm()`         | `VRM \| undefined`               | 已加载的 VRM。             |
+| `getScene()`       | `Scene \| undefined`             | 场景。                     |
+| `getSceneState()`  | `VrmSceneState \| undefined`     | 以纯值快照返回灯光状态。   |
+| `getCamera()`      | `PerspectiveCamera \| undefined` | 相机。                     |
+| `getCameraState()` | `VrmCameraState \| undefined`    | 以纯值快照返回相机状态。   |
+| `getRenderer()`    | `WebGLRenderer \| undefined`     | 渲染器。                   |
+| `getMixer()`       | `AnimationMixer \| undefined`    | 加载动画期间的动画混合器。 |
+| `getCanvas()`      | `HTMLCanvasElement \| undefined` | `<canvas>` 元素。          |
 
 :::warning
 这些方法返回的对象由组件管理。更换模型或组件卸载时它们会被释放，因此请不要长期持有其引用。
 :::
+
+## 状态快照
+
+`getCameraState()` 返回 `position`、`rotation`（弧度）、`quaternion`、`up`、`lookAt`、`distance`、`fov`、`near`、`far` 和 `aspect`。`getSceneState()` 返回 `ambientLight`（`color`、`intensity`）和 `directionalLight`（`color`、`intensity`、`position`、`target`）。向量为 `[x, y, z]` 数组，因此可以直接传给 `JSON.stringify`。返回值是副本，修改它们不会移动相机或灯光。如需跟踪变化，请在 `camera:change` 和 `light:*` 事件中调用。
 
 ## 已弃用
 

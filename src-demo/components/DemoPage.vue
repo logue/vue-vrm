@@ -6,13 +6,16 @@
     AnimationData,
     CameraInteractionOptions,
     VrmCanvasExposed,
-    VrmExpressionNames
+    VrmCameraState,
+    VrmExpressionNames,
+    VrmSceneState
   } from '@/index';
 
   import { selectedTab } from '../utils/carbonEvents';
   import CameraPanel, { type CameraInteractionState } from './panels/CameraPanel.vue';
   import ExpressionPanel from './panels/ExpressionPanel.vue';
   import GeneralPanel from './panels/GeneralPanel.vue';
+  import SceneStateDump from './SceneStateDump.vue';
 
   import Document from '@carbon/icons/es/document/16.js';
   import Video from '@carbon/icons/es/video/16.js';
@@ -53,8 +56,18 @@
       : undefined
   );
 
+  const cameraState = ref<VrmCameraState>();
+  const sceneState = ref<VrmSceneState>();
+
+  /** Refresh the dump below the canvas (called on camera / light / size changes). */
+  function refreshSceneState(): void {
+    cameraState.value = vrmCanvas.value?.getCameraState();
+    sceneState.value = vrmCanvas.value?.getSceneState();
+  }
+
   function onModelLoaded(): void {
     isLoading.value = false;
+    refreshSceneState();
     expressionNames.value = vrmCanvas.value?.getExpressionNames() ?? { preset: [], custom: [] };
   }
 
@@ -144,7 +157,14 @@
         @model:error="onError"
         @animation:error="onError"
         @error="onError"
+        @renderer:ready="refreshSceneState"
+        @resize="refreshSceneState"
+        @camera:change="refreshSceneState"
+        @camera:options-change="refreshSceneState"
+        @light:ambient-change="refreshSceneState"
+        @light:directional-change="refreshSceneState"
       />
+      <SceneStateDump :camera="cameraState" :scene="sceneState" />
     </section>
   </div>
 </template>

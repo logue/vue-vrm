@@ -232,6 +232,42 @@ describe('VrmCanvas render loop hooks', () => {
     expect(renderer.render).not.toHaveBeenCalled();
   });
 
+  it('should return plain snapshots from getCameraState() and getSceneState()', async () => {
+    const instance = ref<VrmCanvasExposed>();
+    mount(
+      defineComponent({
+        setup: () => () =>
+          h(VrmCanvas, {
+            ref: instance,
+            cameraOptions: { fov: 45, near: 0.5, far: 50 },
+            cameraLookAt: [0, 1, 0],
+            ambientLight: { color: '#ff0000', intensity: 0.25 },
+            directionalLight: { color: '#00ff00', intensity: 2, position: [3, 4, 5] }
+          })
+      })
+    );
+    await nextTick();
+    await Promise.resolve();
+    const camera = instance.value?.getCameraState();
+    const state = instance.value?.getSceneState();
+    if (!(camera && state)) throw new Error('state was not available');
+
+    expect(camera).toMatchObject({ fov: 45, near: 0.5, far: 50, lookAt: [0, 1, 0] });
+    expect(camera.position).toHaveLength(3);
+    expect(camera.quaternion).toHaveLength(4);
+    expect(camera.distance).toBeGreaterThan(0);
+    expect(state.ambientLight).toEqual({ color: '#ff0000', intensity: 0.25 });
+    expect(state.directionalLight).toEqual({
+      color: '#00ff00',
+      intensity: 2,
+      position: [3, 4, 5],
+      target: [0, 0, 0]
+    });
+    // Plain values only: survives a JSON round trip unchanged (not a clone, so not structuredClone).
+    // eslint-disable-next-line unicorn/prefer-structured-clone
+    expect(JSON.parse(JSON.stringify({ camera, state }))).toEqual({ camera, state });
+  });
+
   it('should emit resize with size and pixel ratio after resizing the renderer', async () => {
     const { renderer, emitted } = await setup({ width: 400, aspectRatio: 2 });
     const events = emitted<[VrmResizePayload]>().resize as [VrmResizePayload][] | undefined;

@@ -8,12 +8,18 @@ import type {
   VrmCameraOptions
 } from '@/types/VrmCameraTypes';
 import type { CameraOptions } from '@/types/VrmCanvasOptions';
+import type { VrmCameraState } from '@/types/VrmSceneState';
 
 const DEFAULT_CAMERA: Required<CameraOptions> = { fov: 30, near: 0.1, far: 100 };
 const DEFAULT_DISTANCE = 3;
 const DEFAULT_ROLL_SPEED = 0.03;
 /** Padding applied to the fit distance so head/feet aren't clipped. */
 const FIT_PADDING = 1.4;
+
+/** Replace `-0` with `0` so snapshots print and JSON round-trip cleanly. */
+function noNegativeZero<T extends number[]>(values: T): T {
+  return values.map(value => value + 0) as T;
+}
 
 /**
  * Manage the perspective camera and optional OrbitControls interaction.
@@ -35,6 +41,7 @@ export function useVrmCamera(
   updateAspect: (width: number, height: number) => void;
   update: () => void;
   handleCanvasKeydown: (event: KeyboardEvent) => void;
+  getState: () => VrmCameraState | undefined;
 } {
   const camera = shallowRef<PerspectiveCamera>();
   const orbitControls = shallowRef<OrbitControls>();
@@ -59,6 +66,25 @@ export function useVrmCamera(
       lookAt: lookAt.clone(),
       distance: camera.value.position.distanceTo(lookAt)
     });
+  }
+
+  function getState(): VrmCameraState | undefined {
+    const cam = camera.value;
+    if (!cam) return undefined;
+    const lookAt = getCurrentLookAt();
+    const { x, y, z } = cam.rotation;
+    return {
+      position: noNegativeZero(cam.position.toArray()),
+      rotation: noNegativeZero([x, y, z]),
+      quaternion: noNegativeZero(cam.quaternion.toArray()),
+      up: noNegativeZero(cam.up.toArray()),
+      lookAt: noNegativeZero(lookAt.toArray()),
+      distance: cam.position.distanceTo(lookAt),
+      fov: cam.fov,
+      near: cam.near,
+      far: cam.far,
+      aspect: cam.aspect
+    };
   }
 
   function handleControlsChange(): void {
@@ -216,6 +242,7 @@ export function useVrmCamera(
     resetCamera,
     updateAspect,
     update,
-    handleCanvasKeydown
+    handleCanvasKeydown,
+    getState
   };
 }

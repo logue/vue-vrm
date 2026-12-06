@@ -29,6 +29,12 @@ export type {
   VrmExpressionNames,
   VrmExpressions
 } from '@/types/VrmExpressionTypes';
+export type {
+  VrmAmbientLightState,
+  VrmCameraState,
+  VrmDirectionalLightState,
+  VrmSceneState
+} from '@/types/VrmSceneState';
 export type { AnimationData } from '@/types/VrmModelTypes';
 export type {
   VrmRenderContext,

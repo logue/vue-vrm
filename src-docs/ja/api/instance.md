@@ -55,18 +55,24 @@ description: vue-vrmコンポーネントのインスタンスから呼べるメ
 
 ## three.jsのオブジェクト
 
-| メソッド        | 戻り値                           | 説明                                             |
-| --------------- | -------------------------------- | ------------------------------------------------ |
-| `getVrm()`      | `VRM \| undefined`               | 読み込んだVRMです。                              |
-| `getScene()`    | `Scene \| undefined`             | シーンです。                                     |
-| `getCamera()`   | `PerspectiveCamera \| undefined` | カメラです。                                     |
-| `getRenderer()` | `WebGLRenderer \| undefined`     | レンダラーです。                                 |
-| `getMixer()`    | `AnimationMixer \| undefined`    | アニメーションを読み込んでいる間のミキサーです。 |
-| `getCanvas()`   | `HTMLCanvasElement \| undefined` | `<canvas>`要素です。                             |
+| メソッド           | 戻り値                           | 説明                                                     |
+| ------------------ | -------------------------------- | -------------------------------------------------------- |
+| `getVrm()`         | `VRM \| undefined`               | 読み込んだVRMです。                                      |
+| `getScene()`       | `Scene \| undefined`             | シーンです。                                             |
+| `getSceneState()`  | `VrmSceneState \| undefined`     | ライトの状態をプレーンな値のスナップショットで返します。 |
+| `getCamera()`      | `PerspectiveCamera \| undefined` | カメラです。                                             |
+| `getCameraState()` | `VrmCameraState \| undefined`    | カメラの状態をプレーンな値のスナップショットで返します。 |
+| `getRenderer()`    | `WebGLRenderer \| undefined`     | レンダラーです。                                         |
+| `getMixer()`       | `AnimationMixer \| undefined`    | アニメーションを読み込んでいる間のミキサーです。         |
+| `getCanvas()`      | `HTMLCanvasElement \| undefined` | `<canvas>`要素です。                                     |
 
 :::warning
 これらのメソッドが返すオブジェクトはコンポーネントが管理しています。モデルの差し替えやアンマウントのときに破棄されるので、参照を保持し続けないでください。
 :::
+
+## 状態のスナップショット
+
+`getCameraState()`は`position`、`rotation`（ラジアン）、`quaternion`、`up`、`lookAt`、`distance`、`fov`、`near`、`far`、`aspect`を返します。`getSceneState()`は`ambientLight`（`color`、`intensity`）と`directionalLight`（`color`、`intensity`、`position`、`target`）を返します。ベクトルは`[x, y, z]`の配列なので、そのまま`JSON.stringify`に渡せます。戻り値はコピーなので、変更してもカメラやライトは動きません。変化を追う場合は、`camera:change`と`light:*`イベントから呼び出してください。
 
 ## 非推奨
 

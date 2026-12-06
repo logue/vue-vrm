@@ -1,5 +1,6 @@
 import type { VrmExpressionNames } from '@/types/VrmExpressionTypes';
 import type { AnimationData } from '@/types/VrmModelTypes';
+import type { VrmCameraState, VrmSceneState } from '@/types/VrmSceneState';
 import type { VRM, VRMExpressionPresetName } from '@pixiv/three-vrm';
 import type { AnimationMixer, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 
@@ -28,8 +29,18 @@ export type VrmCanvasExposed = {
   captureScreenshot: (format?: string) => string;
   /** The Three.js `Scene`, or `undefined` before mount. */
   getScene: () => Scene | undefined;
+  /**
+   * Snapshot of the scene's lights as plain values (a copy; safe to `JSON.stringify`),
+   * or `undefined` before mount.
+   */
+  getSceneState: () => VrmSceneState | undefined;
   /** The `PerspectiveCamera`, or `undefined` before mount. */
   getCamera: () => PerspectiveCamera | undefined;
+  /**
+   * Snapshot of the camera (position, rotation, look-at point, …) as plain values
+   * (a copy; safe to `JSON.stringify`), or `undefined` before mount.
+   */
+  getCameraState: () => VrmCameraState | undefined;
   /** The `WebGLRenderer`, or `undefined` before mount. */
   getRenderer: () => WebGLRenderer | undefined;
   /** The `AnimationMixer`, or `undefined` when no animation is active. */

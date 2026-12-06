@@ -7,6 +7,7 @@ import {
   SRGBColorSpace,
   type Texture,
   TextureLoader,
+  Vector3,
   WebGLRenderer
 } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -14,6 +15,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { type Ref, type ShallowRef, shallowRef, watch } from 'vue';
 
+import type { VrmSceneState } from '@/types/VrmSceneState';
 import type {
   VrmSceneCallbacks,
   VrmSceneDependencies,
@@ -46,6 +48,7 @@ export function useVrmScene(
   setSize: (width: number, height: number) => void;
   rebuildComposer: () => void;
   render: (deltaSeconds: number, camera?: PerspectiveCamera) => void;
+  getState: () => VrmSceneState | undefined;
 } {
   const renderer = shallowRef<WebGLRenderer>();
   const scene = shallowRef<Scene>();
@@ -219,5 +222,31 @@ export function useVrmScene(
   );
   watch(options.shaderPass, rebuildComposer);
 
-  return { renderer, scene, composer, init, dispose, setSize, rebuildComposer, render };
+  function getState(): VrmSceneState | undefined {
+    if (!(ambientLight && directionalLight)) return undefined;
+    return {
+      ambientLight: {
+        color: `#${ambientLight.color.getHexString()}`,
+        intensity: ambientLight.intensity
+      },
+      directionalLight: {
+        color: `#${directionalLight.color.getHexString()}`,
+        intensity: directionalLight.intensity,
+        position: directionalLight.position.toArray(),
+        target: directionalLight.target.getWorldPosition(new Vector3()).toArray()
+      }
+    };
+  }
+
+  return {
+    renderer,
+    scene,
+    composer,
+    init,
+    dispose,
+    setSize,
+    rebuildComposer,
+    render,
+    getState
+  };
 }

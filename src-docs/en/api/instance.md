@@ -55,18 +55,24 @@ The renderer is created after mount, and the model after it has loaded. Until th
 
 ## three.js objects
 
-| Method          | Returns                          | Description                                        |
-| --------------- | -------------------------------- | -------------------------------------------------- |
-| `getVrm()`      | `VRM \| undefined`               | The loaded VRM.                                    |
-| `getScene()`    | `Scene \| undefined`             | The scene.                                         |
-| `getCamera()`   | `PerspectiveCamera \| undefined` | The camera.                                        |
-| `getRenderer()` | `WebGLRenderer \| undefined`     | The renderer.                                      |
-| `getMixer()`    | `AnimationMixer \| undefined`    | The animation mixer, while an animation is loaded. |
-| `getCanvas()`   | `HTMLCanvasElement \| undefined` | The `<canvas>` element.                            |
+| Method             | Returns                          | Description                                        |
+| ------------------ | -------------------------------- | -------------------------------------------------- |
+| `getVrm()`         | `VRM \| undefined`               | The loaded VRM.                                    |
+| `getScene()`       | `Scene \| undefined`             | The scene.                                         |
+| `getSceneState()`  | `VrmSceneState \| undefined`     | Snapshot of the lights as plain values.            |
+| `getCamera()`      | `PerspectiveCamera \| undefined` | The camera.                                        |
+| `getCameraState()` | `VrmCameraState \| undefined`    | Snapshot of the camera as plain values.            |
+| `getRenderer()`    | `WebGLRenderer \| undefined`     | The renderer.                                      |
+| `getMixer()`       | `AnimationMixer \| undefined`    | The animation mixer, while an animation is loaded. |
+| `getCanvas()`      | `HTMLCanvasElement \| undefined` | The `<canvas>` element.                            |
 
 :::warning
 Objects returned by these methods are owned by the component. They are disposed when the model changes or the component is unmounted, so do not keep references to them.
 :::
+
+## State snapshots
+
+`getCameraState()` returns `position`, `rotation` (radians), `quaternion`, `up`, `lookAt`, `distance`, `fov`, `near`, `far`, and `aspect`. `getSceneState()` returns `ambientLight` (`color`, `intensity`) and `directionalLight` (`color`, `intensity`, `position`, `target`). Vectors are `[x, y, z]` arrays, so the results can be passed to `JSON.stringify` as is. They are copies: changing them does not move the camera or the lights. To follow changes, call them from `camera:change` and the `light:*` events.
 
 ## Deprecated
 
