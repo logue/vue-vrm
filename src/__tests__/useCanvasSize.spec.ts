@@ -56,7 +56,9 @@ describe('useCanvasSize', () => {
       const { container } = createContainer(300);
       const { containerStyle, size, init } = useCanvasSize(container, {
         width: () => 300,
-        maxWidth: () => undefined,
+        maxWidth: () => {
+          return;
+        },
         aspectRatio: () => 3 / 4
       });
       init();
@@ -69,7 +71,9 @@ describe('useCanvasSize', () => {
       const { container } = createContainer(0);
       const { containerStyle } = useCanvasSize(container, {
         width: () => '320',
-        maxWidth: () => undefined,
+        maxWidth: () => {
+          return;
+        },
         aspectRatio: () => 2
       });
 
@@ -80,7 +84,9 @@ describe('useCanvasSize', () => {
       const { container } = createContainer(0);
       const { containerStyle } = useCanvasSize(container, {
         width: () => '320px',
-        maxWidth: () => undefined,
+        maxWidth: () => {
+          return;
+        },
         aspectRatio: () => 2
       });
 
@@ -108,7 +114,9 @@ describe('useCanvasSize', () => {
       const { container, resize } = createContainer(600);
       const { size, init } = useCanvasSize(container, {
         width: () => '100%',
-        maxWidth: () => undefined,
+        maxWidth: () => {
+          return;
+        },
         aspectRatio: () => 2
       });
       init();
@@ -135,7 +143,9 @@ describe('useCanvasSize', () => {
       const { container } = createContainer(0);
       const { size } = useCanvasSize(container, {
         width: () => '100%',
-        maxWidth: () => undefined,
+        maxWidth: () => {
+          return;
+        },
         aspectRatio: () => 2
       });
 
@@ -147,7 +157,9 @@ describe('useCanvasSize', () => {
     const { container } = createContainer(300);
     const { init, dispose } = useCanvasSize(container, {
       width: () => '100%',
-      maxWidth: () => undefined,
+      maxWidth: () => {
+        return;
+      },
       aspectRatio: () => 1
     });
     init();

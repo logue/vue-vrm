@@ -1,6 +1,7 @@
 import { describe, expect, test } from '@rstest/core';
 
 import { loadVrm } from '@/composables/useVrmLoader';
+import { GLB_MAGIC, GLB_VERSION, CHUNK_TYPE_JSON } from '@/helpers/constant';
 
 const tooSmallRegex = /too small/;
 const vrm0xRegex = /VRM 0\.x/;
@@ -18,11 +19,11 @@ describe('loadVrm - input validation', () => {
     const totalJsonLength = jsonBytes.length + padding;
     const buffer = new ArrayBuffer(12 + 8 + totalJsonLength);
     const view = new DataView(buffer);
-    view.setUint32(0, 0x46546c67, true);
-    view.setUint32(4, 2, true);
+    view.setUint32(0, GLB_MAGIC, true);
+    view.setUint32(4, GLB_VERSION, true);
     view.setUint32(8, buffer.byteLength, true);
     view.setUint32(12, totalJsonLength, true);
-    view.setUint32(16, 0x4e4f534a, true);
+    view.setUint32(16, CHUNK_TYPE_JSON, true);
     new Uint8Array(buffer, 20, jsonBytes.length).set(jsonBytes);
     for (let index = 0; index < padding; index++) {
       view.setUint8(20 + jsonBytes.length + index, 0x20);
@@ -33,11 +34,11 @@ describe('loadVrm - input validation', () => {
   test('rejects GLB with wrong magic bytes', async () => {
     const buffer = new ArrayBuffer(24);
     const view = new DataView(buffer);
-    view.setUint32(0, 0xdeadbeef, true);
-    view.setUint32(4, 2, true);
+    view.setUint32(0, 0xde_ad_be_ef, true); // intentionally not GLB_MAGIC
+    view.setUint32(4, GLB_VERSION, true);
     view.setUint32(8, 24, true);
     view.setUint32(12, 4, true);
-    view.setUint32(16, 0x4e4f534a, true);
+    view.setUint32(16, CHUNK_TYPE_JSON, true);
     await expect(loadVrm(buffer)).rejects.toThrow(magicRegex);
   });
 });

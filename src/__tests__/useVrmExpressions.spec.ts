@@ -32,7 +32,9 @@ describe('useVrmExpressions', () => {
 
   beforeEach(() => {
     expressions = undefined;
-    rs.spyOn(console, 'warn').mockImplementation(() => undefined);
+    rs.spyOn(console, 'warn').mockImplementation(() => {
+      return;
+    });
   });
 
   describe('expressions expressions', () => {

@@ -141,8 +141,16 @@ describe('VrmCanvas render loop hooks', () => {
 
     const model = modelState.api;
     if (!model) throw new Error('model API was not captured');
-    model.mixer.value = { update: (d: number) => order.push(`mixer:${String(d)}`) };
-    model.vrm.value = { update: (d: number) => order.push(`vrm:${String(d)}`) };
+    model.mixer.value = {
+      update: (d: number) => {
+        order.push(`mixer:${String(d)}`);
+      }
+    };
+    model.vrm.value = {
+      update: (d: number) => {
+        order.push(`vrm:${String(d)}`);
+      }
+    };
 
     frame(0);
     frame(250);
@@ -170,12 +178,20 @@ describe('VrmCanvas render loop hooks', () => {
 
     const model = modelState.api;
     if (!model) throw new Error('model API was not captured');
-    model.mixer.value = { update: () => order.push('mixer') };
+    model.mixer.value = {
+      update: () => {
+        order.push('mixer');
+      }
+    };
     model.vrm.value = {
-      update: () => order.push('vrm'),
+      update: () => {
+        order.push('vrm');
+      },
       expressionManager: {
         getExpression: () => ({}),
-        setValue: (name: string, weight: number) => order.push(`${name}=${String(weight)}`)
+        setValue: (name: string, weight: number) => {
+          order.push(`${name}=${String(weight)}`);
+        }
       }
     };
 

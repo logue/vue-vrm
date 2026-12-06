@@ -25,6 +25,9 @@ type VrmCanvasNode = HTMLElement &
     maxWidth?: number;
     aspectRatio: number;
     showGrid: boolean;
+    tabindex?: number;
+    caption?: string;
+    cameraInteraction?: { enabled: boolean; roll?: boolean };
   };
 
 const createElement = (): VrmCanvasNode => document.createElement(TAG) as VrmCanvasNode;
@@ -43,7 +46,9 @@ describe('VrmCanvas Web Component', () => {
   beforeEach(() => {
     // three.js logs "Error creating WebGL context" on every mount (no WebGL in happy-dom).
     // Restored automatically via `restoreMocks`.
-    rs.spyOn(console, 'error').mockImplementation(() => undefined);
+    rs.spyOn(console, 'error').mockImplementation(() => {
+      return;
+    });
   });
 
   describe('Registration', () => {
@@ -72,6 +77,52 @@ describe('VrmCanvas Web Component', () => {
       const figure = element.shadowRoot?.querySelector('figure');
       expect(figure).toBeTruthy();
       expect(figure?.querySelector('canvas')).toBeTruthy();
+    });
+
+    it('should not render a <figcaption> without a caption', async () => {
+      const element = createElement();
+      document.body.append(element);
+      await flush();
+
+      expect(element.shadowRoot?.querySelector('figcaption')).toBeNull();
+    });
+
+    it('should render the caption prop in a <figcaption>', async () => {
+      const element = createElement();
+      element.caption = 'Sample avatar';
+      document.body.append(element);
+      await flush();
+
+      const caption = element.shadowRoot?.querySelector('figure > figcaption');
+      expect(caption?.textContent).toBe('Sample avatar');
+      expect(caption?.getAttribute('part')).toBe('caption');
+    });
+
+    it('should default the canvas tabindex to -1', async () => {
+      const element = createElement();
+      document.body.append(element);
+      await flush();
+
+      expect(element.shadowRoot?.querySelector('canvas')?.getAttribute('tabindex')).toBe('-1');
+    });
+
+    it('should make the canvas focusable when roll is enabled', async () => {
+      const element = createElement();
+      element.cameraInteraction = { enabled: true, roll: true };
+      document.body.append(element);
+      await flush();
+
+      expect(element.shadowRoot?.querySelector('canvas')?.getAttribute('tabindex')).toBe('0');
+    });
+
+    it('should apply an explicit tabindex prop', async () => {
+      const element = createElement();
+      element.cameraInteraction = { enabled: true, roll: true };
+      element.tabindex = 3;
+      document.body.append(element);
+      await flush();
+
+      expect(element.shadowRoot?.querySelector('canvas')?.getAttribute('tabindex')).toBe('3');
     });
 
     it('should size the container from the width and aspectRatio props', async () => {

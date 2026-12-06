@@ -1,5 +1,6 @@
 import { describe, expect, test } from '@rstest/core';
 
+import { GLB_MAGIC, GLB_VERSION, CHUNK_TYPE_JSON } from '@/helpers/constant';
 import { validateVrm, validateVrma } from '@/utils/validateGlb';
 
 function makeGlb(json: object): ArrayBuffer {
@@ -11,12 +12,12 @@ function makeGlb(json: object): ArrayBuffer {
   const buffer = new ArrayBuffer(12 + 8 + totalJsonLength);
   const view = new DataView(buffer);
   // Header
-  view.setUint32(0, 0x46546c67, true); // "glTF"
-  view.setUint32(4, 2, true); // version
+  view.setUint32(0, GLB_MAGIC, true); // "glTF"
+  view.setUint32(4, GLB_VERSION, true); // version
   view.setUint32(8, buffer.byteLength, true);
   // JSON chunk
   view.setUint32(12, totalJsonLength, true);
-  view.setUint32(16, 0x4e4f534a, true); // "JSON"
+  view.setUint32(16, CHUNK_TYPE_JSON, true); // "JSON"
   new Uint8Array(buffer, 20, jsonBytes.length).set(jsonBytes);
   // Pad with spaces.
   for (let index = 0; index < padding; index++) {
@@ -40,7 +41,7 @@ describe('validateVrm', () => {
 
   test('rejects bad magic', () => {
     const buffer = makeGlb({ extensions: { VRMC_vrm: {} } });
-    new DataView(buffer).setUint32(0, 0xdeadbeef, true);
+    new DataView(buffer).setUint32(0, 0xde_ad_be_ef, true);
     expect(() => {
       validateVrm(buffer);
     }).toThrow(magicRegex);

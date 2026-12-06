@@ -10,6 +10,7 @@ import {
   disposeMixer,
   loadVRMAnimation
 } from '@/composables/useVrmAnimation';
+import { GLB_MAGIC, CHUNK_TYPE_JSON } from '@/helpers/constant';
 
 /** Build a fake VRM-like object with just enough surface for the mixer. */
 function makeFakeVrm(): VRM {
@@ -75,11 +76,11 @@ describe('loadVRMAnimation - input validation', () => {
     const totalJsonLength = jsonBytes.length + padding;
     const buffer = new ArrayBuffer(12 + 8 + totalJsonLength);
     const view = new DataView(buffer);
-    view.setUint32(0, 0x46546c67, true);
+    view.setUint32(0, GLB_MAGIC, true);
     view.setUint32(4, 2, true);
     view.setUint32(8, buffer.byteLength, true);
     view.setUint32(12, totalJsonLength, true);
-    view.setUint32(16, 0x4e4f534a, true);
+    view.setUint32(16, CHUNK_TYPE_JSON, true);
     new Uint8Array(buffer, 20, jsonBytes.length).set(jsonBytes);
     for (let index = 0; index < padding; index++) {
       view.setUint8(20 + jsonBytes.length + index, 0x20);
