@@ -1,10 +1,7 @@
 /**
  * GLB (glTF Binary) validation utilities for VRM 1.0 / VRMA buffers.
  */
-
-const GLB_MAGIC = 0x46546c67; // "glTF" in little-endian
-const GLB_VERSION = 2;
-const CHUNK_TYPE_JSON = 0x4e4f534a; // "JSON"
+import { GLB_MAGIC, GLB_VERSION, CHUNK_TYPE_JSON } from '@/helpers/constant';
 
 /**
  * Validate the GLB header and version, then parse and return the contents of the JSON chunk.

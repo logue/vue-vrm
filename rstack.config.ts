@@ -7,6 +7,7 @@ import { define } from 'rstack';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { pluginFullerene } from '@c60/rspress';
 import prettierPlugin from 'eslint-config-prettier';
 
 /**
@@ -248,6 +249,7 @@ define.doc({
   // If the package name and repository name are different, correct them as needed.
   base: `/${packageJson.name.slice(packageJson.name.lastIndexOf('/') + 1)}/`,
   route: { exclude: ['components/**'] },
+  plugins: [pluginFullerene()],
   themeConfig: {
     socialLinks: [
       {
@@ -258,7 +260,6 @@ define.doc({
     ]
   },
   builderConfig: { plugins: [pluginSass()] },
-  globalStyles: path.join(__dirname, 'theme/index.scss'),
   // Site information settings
   title: packageJson.name,
   description: packageJson.description,
@@ -294,7 +295,7 @@ define.doc({
  */
 define.test({
   // Be explicit instead of relying on the environment inferred from the library target.
-  testEnvironment: 'happy-dom',
+  testEnvironment: 'jsdom',
   include: ['src/**/__tests__/**/*.spec.ts'],
   // Shared DOM cleanup between tests.
   setupFiles: ['./src/__tests__/setup.ts'],

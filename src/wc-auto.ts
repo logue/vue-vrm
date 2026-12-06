@@ -1,5 +1,5 @@
 import '@/helpers/vue-flags';
-import VrmCanvasElement, { Meta, register } from '@/wc';
+import VrmCanvasElement, { register } from '@/wc';
 
 export type { VrmCanvasExposed } from '@/types/VrmCanvasExposed';
 
@@ -17,4 +17,4 @@ declare global {
   }
 }
 
-export { VrmCanvasElement as default, Meta };
+export { Meta, default } from '@/wc';

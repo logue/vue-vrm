@@ -1,4 +1,5 @@
 import {
+  computed,
   type ComputedRef,
   type EmitFn,
   type ExtractPropTypes,
@@ -61,6 +62,13 @@ export const vrmCanvasProps = {
   bgTransparent: { type: Boolean, default: false },
   /** The background image URL. */
   bgImage: { type: String },
+  /**
+   * The canvas `tabindex`. Defaults to `0` when Q/E roll is enabled in `cameraInteraction`
+   * (so the canvas can receive key presses), otherwise `-1`.
+   */
+  tabindex: { type: Number },
+  /** Text shown in a `<figcaption>` over the bottom of the canvas. Nothing is rendered when empty. */
+  caption: { type: String },
   /** Whether to show the grid helper. */
   showGrid: { type: Boolean, default: false },
   /**
@@ -195,6 +203,10 @@ export function useVrmCanvas(
   canvas: Ref<HTMLCanvasElement | undefined>;
   /** Inline size style for the container. */
   containerStyle: ComputedRef<Record<string, string>>;
+  /** Resolved `tabindex` of the canvas. */
+  tabindex: ComputedRef<number>;
+  /** Caption text (`undefined` or empty renders no `<figcaption>`). */
+  caption: ComputedRef<string | undefined>;
   /** Keyboard handler for the canvas (camera roll). */
   handleCanvasKeydown: (event: KeyboardEvent) => void;
   /** Public API to expose from the component instance. */
@@ -228,7 +240,6 @@ export function useVrmCanvas(
   );
 
   const cameraApi = useVrmCamera(
-    canvas,
     {
       cameraOptions: () => props.cameraOptions,
       cameraDistance: () => props.cameraDistance,
@@ -416,10 +427,19 @@ export function useVrmCanvas(
     resetCameraPose: cameraApi.resetCamera
   };
 
+  const tabindex = computed(() => {
+    if (props.tabindex !== undefined) return props.tabindex;
+    const interaction = props.cameraInteraction;
+    return interaction?.enabled && interaction.roll ? 0 : -1;
+  });
+  const caption = computed(() => props.caption);
+
   return {
     container,
     canvas,
     containerStyle: canvasSizeApi.containerStyle,
+    tabindex,
+    caption,
     handleCanvasKeydown: cameraApi.handleCanvasKeydown,
     exposed
   };

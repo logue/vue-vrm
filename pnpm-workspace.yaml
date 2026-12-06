@@ -28,11 +28,10 @@ allowBuilds:
   '@ibm/plex-sans-thai-looped': false
   '@ibm/plex-serif': false
   '@parcel/watcher': true
-  unrs-resolver: true
 
 overrides:
-  minimatch: '>=11.0.4'
-  glob: '>=14.0.6'
+  minimatch: '>=11.0.10'
+  glob: '>=15.0.0'
 
 # If you use rust, comment out bellow:
 # cargo:

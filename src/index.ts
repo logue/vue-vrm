@@ -1,6 +1,5 @@
-import VrmCanvas from '@/components/VrmCanvas';
+export { default as VrmCanvas } from '@/components/VrmCanvas';
 
-export { VrmCanvas };
 export {
   createMixerWithClips,
   disposeMixer,

@@ -1,6 +1,6 @@
 import { Box3, Euler, MathUtils, type Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { type Ref, type ShallowRef, shallowRef, watch } from 'vue';
+import { type ShallowRef, shallowRef, watch } from 'vue';
 
 import type {
   VrmCameraCallbacks,
@@ -18,13 +18,11 @@ const FIT_PADDING = 1.4;
 /**
  * Manage the perspective camera and optional OrbitControls interaction.
  *
- * @param canvas The `<canvas>` element OrbitControls listens on.
  * @param options Reactive getters for camera-related props.
  * @param dependencies Getters for state owned by other composables (renderer, fit target).
  * @param callbacks Optional hooks invoked on camera or camera-options changes.
  */
 export function useVrmCamera(
-  canvas: Readonly<Ref<HTMLCanvasElement | undefined>>,
   options: VrmCameraOptions,
   dependencies: VrmCameraDependencies,
   callbacks: VrmCameraCallbacks = {}
@@ -77,10 +75,6 @@ export function useVrmCamera(
   function setupOrbitControls(): void {
     disposeOrbitControls();
     const interaction = options.cameraInteraction();
-    if (canvas.value) {
-      // Only make the canvas focusable when Q/E roll keys are in use.
-      canvas.value.tabIndex = interaction?.enabled && interaction.roll ? 0 : -1;
-    }
     const renderer = dependencies.getRenderer();
     if (!(camera.value && renderer && interaction?.enabled)) return;
 
