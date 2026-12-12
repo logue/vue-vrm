@@ -29,6 +29,7 @@ export type {
   VrmExpressionNames,
   VrmExpressions
 } from '@/types/VrmExpressionTypes';
+export type { VrmMeta, VrmMeta0, VrmMeta1 } from '@/types/VrmMeta';
 export type {
   VrmAmbientLightState,
   VrmCameraState,

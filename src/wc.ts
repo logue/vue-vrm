@@ -6,6 +6,7 @@ import { renderVrmCanvas } from '@/helpers/renderVrmCanvas';
 
 export { Meta } from '@/types/Meta';
 export type { VrmCanvasExposed } from '@/types/VrmCanvasExposed';
+export type { VrmMeta, VrmMeta0, VrmMeta1 } from '@/types/VrmMeta';
 export type {
   VrmAmbientLightState,
   VrmCameraState,

@@ -8,6 +8,7 @@
     VrmCanvasExposed,
     VrmCameraState,
     VrmExpressionNames,
+    VrmMeta,
     VrmSceneState
   } from '@/index';
 
@@ -15,6 +16,7 @@
   import CameraPanel, { type CameraInteractionState } from './panels/CameraPanel.vue';
   import ExpressionPanel from './panels/ExpressionPanel.vue';
   import GeneralPanel from './panels/GeneralPanel.vue';
+  import MetaInfo from './MetaInfo.vue';
   import SceneStateDump from './SceneStateDump.vue';
 
   import Document from '@carbon/icons/es/document/16.js';
@@ -58,6 +60,7 @@
 
   const cameraState = ref<VrmCameraState>();
   const sceneState = ref<VrmSceneState>();
+  const meta = ref<VrmMeta>();
 
   /** Refresh the dump below the canvas (called on camera / light / size changes). */
   function refreshSceneState(): void {
@@ -68,6 +71,7 @@
   function onModelLoaded(): void {
     isLoading.value = false;
     refreshSceneState();
+    meta.value = vrmCanvas.value?.getMeta();
     expressionNames.value = vrmCanvas.value?.getExpressionNames() ?? { preset: [], custom: [] };
   }
 
@@ -120,6 +124,7 @@
           @animation-file="onAnimationFile"
           @load-sample="loadAvatarSample"
         />
+        <MetaInfo :meta="meta" class="demo-meta" />
       </div>
       <div v-show="activeTab === 'camera'" class="demo-panel" role="tabpanel">
         <CameraPanel v-model="interaction" @reset="vrmCanvas?.resetCamera()" />
@@ -187,5 +192,9 @@
 
   .demo-panel {
     padding-block: var(--cds-spacing-05, 1rem);
+  }
+
+  .demo-meta {
+    margin-top: var(--cds-spacing-07, 2rem);
   }
 </style>

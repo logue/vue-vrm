@@ -268,6 +268,34 @@ describe('VrmCanvas render loop hooks', () => {
     expect(JSON.parse(JSON.stringify({ camera, state }))).toEqual({ camera, state });
   });
 
+  it('should return the loaded model meta from getMeta()', async () => {
+    const instance = ref<VrmCanvasExposed>();
+    mount(defineComponent({ setup: () => () => h(VrmCanvas, { ref: instance }) }));
+    await nextTick();
+    await Promise.resolve();
+
+    expect(instance.value?.getMeta()).toBeUndefined();
+
+    const api = modelState.api;
+    if (!api) throw new Error('model composable was not captured');
+    api.vrm.value = {
+      meta: {
+        metaVersion: '1',
+        name: 'Sample',
+        authors: ['Alice'],
+        licenseUrl: 'https://example.com'
+      }
+    };
+
+    expect(instance.value?.getMeta()).toEqual({
+      metaVersion: '1',
+      name: 'Sample',
+      authors: ['Alice'],
+      licenseUrl: 'https://example.com',
+      thumbnail: undefined
+    });
+  });
+
   it('should emit resize with size and pixel ratio after resizing the renderer', async () => {
     const { renderer, emitted } = await setup({ width: 400, aspectRatio: 2 });
     const events = emitted<[VrmResizePayload]>().resize as [VrmResizePayload][] | undefined;

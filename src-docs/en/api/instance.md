@@ -46,6 +46,14 @@ The renderer is created after mount, and the model after it has loaded. Until th
 | `setExpression(name, weight)` | `void`               | Sets a weight without Vue reactivity. Applied on the next frame. Suited to lip sync.    |
 | `resetExpressions()`          | `void`               | Clears values set with `setExpression()`. Those expressions return to `0`.              |
 
+## Model meta
+
+| Method      | Returns                | Description                                                                                          |
+| ----------- | ---------------------- | ---------------------------------------------------------------------------------------------------- |
+| `getMeta()` | `VrmMeta \| undefined` | Metadata of the loaded model (name, authors, license, …) as plain values. `undefined` with no model. |
+
+The fields depend on the VRM version, so narrow on `metaVersion` first. When it is `'1'`, the result has the VRM 1.0 fields such as `name`, `authors`, `licenseUrl`, and `commercialUsage`. When it is `'0'`, it has the VRM 0.x fields such as `title`, `author`, `licenseName`, and `commercialUssageName`. The thumbnail is returned as a PNG data URL in `thumbnail`, so the result can be passed to `JSON.stringify` as is. Call it after `model:loaded`.
+
 ## Camera and output
 
 | Method                       | Returns  | Description                                                                                                                |

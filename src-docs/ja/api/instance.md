@@ -46,6 +46,14 @@ description: vue-vrmコンポーネントのインスタンスから呼べるメ
 | `setExpression(name, weight)` | `void`               | Vueのリアクティブ機構を通さずに重みを設定します。次のフレームで反映されます。リップシンク向けです。 |
 | `resetExpressions()`          | `void`               | `setExpression()`で設定した値を消去します。それらの表情は`0`に戻ります。                            |
 
+## モデルのメタ情報
+
+| メソッド    | 戻り値                 | 説明                                                                                                                |
+| ----------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `getMeta()` | `VrmMeta \| undefined` | 読み込んだモデルのメタ情報（名前、作者、ライセンスなど）をプレーンな値で返します。モデルがなければ`undefined`です。 |
+
+フィールドはVRMのバージョンによって異なるので、先に`metaVersion`で判別してください。`'1'`のときは`name`、`authors`、`licenseUrl`、`commercialUsage`などのVRM 1.0のフィールドを持ちます。`'0'`のときは`title`、`author`、`licenseName`、`commercialUssageName`などのVRM 0.xのフィールドを持ちます。サムネイルは`thumbnail`にPNGのデータURLで入るので、そのまま`JSON.stringify`に渡せます。`model:loaded`のあとに呼び出してください。
+
 ## カメラと出力
 
 | メソッド                     | 戻り値   | 説明                                                                                                                         |

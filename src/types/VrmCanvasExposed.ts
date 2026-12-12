@@ -1,4 +1,5 @@
 import type { VrmExpressionNames } from '@/types/VrmExpressionTypes';
+import type { VrmMeta } from '@/types/VrmMeta';
 import type { AnimationData } from '@/types/VrmModelTypes';
 import type { VrmCameraState, VrmSceneState } from '@/types/VrmSceneState';
 import type { VRM, VRMExpressionPresetName } from '@pixiv/three-vrm';
@@ -47,6 +48,12 @@ export type VrmCanvasExposed = {
   getMixer: () => AnimationMixer | undefined;
   /** The loaded `VRM`, or `undefined` when no model is loaded. */
   getVrm: () => VRM | undefined;
+  /**
+   * Metadata of the loaded model (title, authors, license, thumbnail, …) as plain values
+   * (a copy; safe to `JSON.stringify`), or `undefined` when no model is loaded.
+   * Narrow on `metaVersion`: VRM 0.x and 1.0 use different fields. Call after `model:loaded`.
+   */
+  getMeta: () => VrmMeta | undefined;
   /** The internal `<canvas>` element, or `undefined` before mount. */
   getCanvas: () => HTMLCanvasElement | undefined;
   /**

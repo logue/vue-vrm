@@ -34,6 +34,7 @@ import { useVrmCamera } from '@/composables/useVrmCamera';
 import { useVrmExpressions } from '@/composables/useVrmExpressions';
 import { useVrmModel } from '@/composables/useVrmModel';
 import { useVrmScene } from '@/composables/useVrmScene';
+import { toVrmMeta } from '@/utils/vrmMeta';
 
 /** `VrmCanvas` props definition (shared by the Vue component and the Web Component). */
 export const vrmCanvasProps = {
@@ -422,6 +423,10 @@ export function useVrmCanvas(
     getRenderer: () => sceneApi.renderer.value,
     getMixer: () => modelApi.mixer.value,
     getVrm: () => modelApi.vrm.value,
+    getMeta: () => {
+      const meta = modelApi.vrm.value?.meta;
+      return meta ? toVrmMeta(meta) : undefined;
+    },
     getCanvas: () => canvas.value,
     getExpressionNames: () => expressionsApi.getExpressionNames(modelApi.vrm.value),
     setExpression: expressionsApi.setExpression,
