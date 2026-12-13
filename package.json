@@ -120,17 +120,17 @@
     "@vueuse/core": "^15.1.0",
     "cross-env": "^10.1.0",
     "eslint-config-prettier": "^10.2.0",
-    "jsdom": "^31.2.0",
+    "jsdom": "^31.3.0",
     "npm-run-all2": "^9.1.0",
-    "prettier-plugin-yaml": "^1.4.0",
+    "prettier-plugin-yaml": "^1.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "rstack": "^0.10.2",
     "taze": "^21.3.0",
     "three": "^0.187.0",
     "typescript": "^7.0.2",
-    "vize": "^0.885.0"
+    "vize": "^0.899.0"
   },
   "peerDependencies": {
     "@pixiv/three-vrm": "^3.6.0",
