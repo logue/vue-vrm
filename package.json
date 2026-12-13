@@ -90,10 +90,8 @@
   },
   "devDependencies": {
     "@c60/rspress": "^0.1.0",
-    "@carbon/colors": "^11.63.0",
     "@carbon/icons": "^11.93.0",
     "@carbon/styles": "^1.121.0",
-    "@carbon/type": "^11.72.0",
     "@carbon/web-components": "^2.69.0",
     "@napi-rs/canvas": "^1.2.1",
     "@pixiv/three-vrm": "^3.6.1",
@@ -130,7 +128,7 @@
     "taze": "^21.3.0",
     "three": "^0.187.0",
     "typescript": "^7.0.2",
-    "vize": "^0.899.0"
+    "vize": "^0.903.0"
   },
   "peerDependencies": {
     "@pixiv/three-vrm": "^3.6.0",
