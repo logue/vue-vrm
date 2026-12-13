@@ -1,16 +1,57 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta content="width=device-width, initial-scale=1" name="viewport" />
-    <meta content="light dark" name="color-scheme" />
-    <title>Vue Vrm Demo</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Playground for Vue VRM, a Vue component that renders VRM avatars with three.js."
+    />
+    <title>Vue VRM Playground</title>
+    <script>
+      // Mark embedded mode before first paint to avoid a header/footer flash.
+      if (window.self !== window.top) document.documentElement.dataset.embedded = '';
+    </script>
   </head>
-
   <body>
-    <div id="app">
+    <!-- UI shell header: skip link, product name, navigation links and the theme action. -->
+    <cds-header class="app-header" aria-label="Vue VRM Playground">
+      <cds-skip-to-content href="#main-content"></cds-skip-to-content>
+      <cds-header-name href="./" prefix="">Vue VRM Playground</cds-header-name>
+      <!-- Navigation links belong in the header nav (shown from lg up; also in the footer). -->
+      <cds-header-nav menu-bar-label="Vue VRM">
+        <cds-header-nav-item href="https://logue.dev/vue-vrm/">Documentation</cds-header-nav-item>
+        <cds-header-nav-item href="https://github.com/logue/vue-vrm">GitHub</cds-header-nav-item>
+      </cds-header-nav>
+      <div class="cds--header__global">
+        <cds-header-global-action
+          id="theme-toggle"
+          aria-label="Switch to dark theme"
+          tooltip-text="Switch to dark theme"
+          tooltip-alignment="right"
+        >
+          <cds-icon data-icon="asleep" size="20" slot="icon"></cds-icon>
+        </cds-header-global-action>
+      </div>
+    </cds-header>
+
+    <!-- `cds--content` provides the UI shell content padding; the CSS Grid lays out the page. -->
+    <main id="main-content" class="cds--content app-main">
       We're sorry but this site doesn't work properly without JavaScript enabled. Please enable it
       to continue.
-    </div>
+    </main>
+
+    <!-- Page footer (Carbon has no footer component): links and copyright. -->
+    <footer class="app-footer">
+      <p>
+        <a href="https://logue.dev/vue-vrm/">Documentation</a> ·
+        <a href="https://github.com/logue/vue-vrm">GitHub</a>
+      </p>
+      <p>
+        &copy; 2026 by <a href="https://logue.dev/">Logue</a>. Licensed under the
+        <a href="https://opensource.org/licenses/mit-license.php">MIT License</a>.
+      </p>
+    </footer>
   </body>
 </html>

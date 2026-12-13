@@ -5,6 +5,13 @@
 
   import { sliderValue, toggled } from '../../utils/carbonEvents';
 
+  import Edit16 from '@carbon/icons/es/edit/16.js';
+  import FaceSatisfied16 from '@carbon/icons/es/face--satisfied/16.js';
+  import Microphone16 from '@carbon/icons/es/microphone/16.js';
+  import Reset16 from '@carbon/icons/es/reset/16.js';
+  import View16 from '@carbon/icons/es/view/16.js';
+  import ViewOff16 from '@carbon/icons/es/view--off/16.js';
+
   /**
    * Expression sliders for the loaded model, grouped by category in an accordion.
    *
@@ -26,13 +33,21 @@
     [
       {
         id: 'emotion',
-        title: '🙂 Basic / Emotion',
+        title: 'Basic / Emotion',
         names: ['neutral', 'happy', 'angry', 'sad', 'relaxed', 'surprised']
       },
-      { id: 'lipSync', title: '👄 Lip sync', names: ['aa', 'ih', 'ou', 'ee', 'oh'] },
-      { id: 'blink', title: '👁️ Blink', names: ['blink', 'blinkLeft', 'blinkRight'] },
-      { id: 'lookAt', title: '👀 Look at', names: ['lookUp', 'lookDown', 'lookLeft', 'lookRight'] }
+      { id: 'lipSync', title: 'Lip sync', names: ['aa', 'ih', 'ou', 'ee', 'oh'] },
+      { id: 'blink', title: 'Blink', names: ['blink', 'blinkLeft', 'blinkRight'] },
+      { id: 'lookAt', title: 'Look at', names: ['lookUp', 'lookDown', 'lookLeft', 'lookRight'] }
     ];
+
+  const CATEGORY_ICONS = {
+    emotion: FaceSatisfied16,
+    lipSync: Microphone16,
+    blink: ViewOff16,
+    lookAt: View16,
+    custom: Edit16
+  } satisfies Record<CategoryId, unknown>;
 
   /** Categories with only the expressions the model actually defines. */
   const categories = computed(() => {
@@ -77,11 +92,11 @@
         declarative use, such as occasionally switching facial expressions.
       </cds-callout-notification>
       <cds-accordion>
-        <cds-accordion-item
-          v-for="(category, index) in categories"
-          :key="category.id"
-          :title="category.title"
-        >
+        <cds-accordion-item v-for="category in categories" :key="category.id">
+          <span slot="title" class="expression-panel__category">
+            <cds-icon :icon="CATEGORY_ICONS[category.id]" />
+            {{ category.title }}
+          </span>
           <cds-stack gap="3">
             <cds-toggle
               v-if="category.id === 'blink'"
@@ -100,7 +115,6 @@
             <cds-slider
               v-for="name in category.names"
               :key="`${name}-${resetKey}`"
-              :class="[`slider--${category.id}`, `slider-${name}`]"
               :label-text="name"
               min="0"
               max="1"
@@ -113,43 +127,18 @@
           </cds-stack>
         </cds-accordion-item>
       </cds-accordion>
-      <cds-button kind="tertiary" size="sm" @click="reset">Reset expressions</cds-button>
+      <cds-button kind="tertiary" size="sm" @click="reset">
+        Reset expressions
+        <cds-icon slot="icon" :icon="Reset16" />
+      </cds-button>
     </template>
   </cds-stack>
 </template>
 
-<style lang="scss" scoped>
-  @use '@carbon/colors';
-  /*
-   * Per-category slider color. Carbon's slider reads these tokens for the filled
-   * track and thumb (idle and focused). Carbon palette 50 grades read on both
-   * light and dark themes.
-   */
-  cds-slider {
-    --cds-layer-selected-inverse: var(--slider-color);
-    --cds-interactive: var(--slider-color);
-    --cds-border-interactive: var(--slider-color);
-  }
-
-  // Color palette: https://www.carbondesignsystem.com/building-blocks/data-visualization/color-palettes
-
-  .slider--emotion {
-    --slider-color: #{colors.$blue-50};
-  }
-
-  .slider--lipSync {
-    --slider-color: #{colors.$red-50};
-  }
-
-  .slider--blink {
-    --slider-color: #{colors.$cyan-50};
-  }
-
-  .slider--lookAt {
-    --slider-color: #{colors.$teal-50};
-  }
-
-  .slider--custom {
-    --slider-color: #{colors.$purple-50};
+<style scoped>
+  .expression-panel__category {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cds-spacing-03);
   }
 </style>
