@@ -134,8 +134,8 @@
 
 <template>
   <!-- Carbon 2x Grid: stacked on sm/md, controls 6 + preview 10 columns from lg. -->
-  <div class="cds--css-grid demo-page">
-    <section class="cds--css-grid-column cds--col-span-4 cds--md:col-span-8 cds--lg:col-span-6">
+  <cds-grid class="demo-page" with-row-gap>
+    <cds-column sm="4" md="8" lg="6">
       <!-- cds-tabs shows the panel named by each tab's `target` and hides the others. -->
       <cds-tabs value="general">
         <cds-tab
@@ -159,37 +159,49 @@
           @load-sample="loadAvatarSample"
         />
       </div>
-      <div id="panel-camera" class="demo-panel" role="tabpanel" aria-labelledby="tab-camera" hidden>
+      <section
+        id="panel-camera"
+        class="demo-panel"
+        hidden
+        role="tabpanel"
+        aria-labelledby="tab-camera"
+      >
         <CameraPanel v-model="interaction" :state="cameraState" @reset="vrmCanvas?.resetCamera()" />
-      </div>
-      <div id="panel-light" class="demo-panel" role="tabpanel" aria-labelledby="tab-light" hidden>
+      </section>
+      <section
+        id="panel-light"
+        class="demo-panel"
+        hidden
+        role="tabpanel"
+        aria-labelledby="tab-light"
+      >
         <LightPanel
           v-model:ambient="ambientLight"
           v-model:directional="directionalLight"
           :scene="sceneState"
           @reset="resetLights"
         />
-      </div>
-      <div
+      </section>
+      <section
         id="panel-expression"
         class="demo-panel"
+        hidden
         role="tabpanel"
         aria-labelledby="tab-expression"
-        hidden
       >
         <ExpressionPanel
-          @change="(name, weight) => vrmCanvas?.setExpression(name, weight)"
-          @reset="vrmCanvas?.resetExpressions()"
           v-model:auto-blink="autoBlink"
           :names="expressionNames"
+          @change="(name, weight) => vrmCanvas?.setExpression(name, weight)"
+          @reset="vrmCanvas?.resetExpressions()"
         />
-      </div>
-      <div id="panel-meta" class="demo-panel" role="tabpanel" aria-labelledby="tab-meta" hidden>
+      </section>
+      <section id="panel-meta" class="demo-panel" hidden role="tabpanel" aria-labelledby="tab-meta">
         <MetaInfo :meta="meta" />
-      </div>
-    </section>
+      </section>
+    </cds-column>
 
-    <section class="cds--css-grid-column cds--col-span-4 cds--md:col-span-8 cds--lg:col-span-10">
+    <cds-column sm="4" md="8" lg="10">
       <cds-inline-notification
         v-if="errorMessage"
         :title="errorTitle"
@@ -221,13 +233,12 @@
         @light:ambient-change="refreshSceneState"
         @light:directional-change="refreshSceneState"
       />
-    </section>
-  </div>
+    </cds-column>
+  </cds-grid>
 </template>
 
 <style scoped>
   .demo-page {
-    row-gap: var(--cds-spacing-07);
     padding-block: var(--cds-spacing-05);
   }
 
