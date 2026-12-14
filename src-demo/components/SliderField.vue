@@ -11,18 +11,18 @@
 
 <template>
   <cds-slider
+    :value="value"
     :label-text="label"
     :min="min"
     :max="max"
     :step="step"
-    :value="value"
     @cds-slider-changed="value = sliderValue($event)"
   >
     <span v-if="icon" slot="label-text" class="slider-field__label">
       <cds-icon :icon="icon" />
       {{ label }}
     </span>
-    <cds-slider-input :aria-label="label" type="number" />
+    <cds-slider-input type="number" :aria-label="label" />
   </cds-slider>
 </template>
 

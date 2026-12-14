@@ -16,12 +16,12 @@
 
 <template>
   <div class="color-field">
-    <label :for="id" class="color-field__label">
+    <label class="color-field__label" :for="id">
       <cds-icon v-if="icon" :icon="icon" />
       {{ label }}
     </label>
     <div class="color-field__control">
-      <input :id="id" v-model="color" type="color" class="color-field__input" />
+      <input :id="id" v-model="color" class="color-field__input" type="color" />
       <code class="color-field__value">{{ color }}</code>
     </div>
   </div>
@@ -46,17 +46,17 @@
     gap: var(--cds-spacing-04);
     inline-size: fit-content;
     padding-inline-end: var(--cds-spacing-05);
-    background-color: var(--cds-field);
     border-block-end: 1px solid var(--cds-border-strong);
+    background-color: var(--cds-field);
   }
 
   .color-field__input {
     inline-size: var(--cds-spacing-09);
     block-size: var(--cds-spacing-08);
     padding: var(--cds-spacing-02);
-    cursor: pointer;
-    background: none;
     border: 0;
+    background: none;
+    cursor: pointer;
 
     &:focus {
       outline: 2px solid var(--cds-focus);

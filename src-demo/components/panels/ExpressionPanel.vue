@@ -82,8 +82,8 @@
     <p v-if="!hasModel">Load a VRM model to control its expressions.</p>
     <template v-else>
       <cds-callout-notification
-        kind="info"
         title="How these sliders work"
+        kind="info"
         status-icon-description="notification"
       >
         These sliders call <code>setExpression()</code> on the component instance. It bypasses Vue
@@ -106,8 +106,8 @@
             />
             <cds-inline-notification
               v-if="category.id === 'lookAt'"
-              kind="info"
               title="Note"
+              kind="info"
               subtitle="On models whose look-at uses expressions, the eyes are driven by look-at every frame, so these sliders may have no visible effect."
               low-contrast
               hide-close-button
@@ -115,14 +115,14 @@
             <cds-slider
               v-for="name in category.names"
               :key="`${name}-${resetKey}`"
+              value="0"
               :label-text="name"
               min="0"
               max="1"
               step="0.01"
-              value="0"
               @cds-slider-changed="emit('change', name, sliderValue($event))"
             >
-              <cds-slider-input aria-label="Slider value" :name="name" type="number" />
+              <cds-slider-input type="number" :name="name" aria-label="Slider value" />
             </cds-slider>
           </cds-stack>
         </cds-accordion-item>

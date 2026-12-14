@@ -52,7 +52,7 @@
     inline-size: 0.75rem;
     block-size: 0.75rem;
     margin-inline-end: var(--cds-spacing-02);
-    vertical-align: middle;
     border: 1px solid var(--cds-border-strong-01);
+    vertical-align: middle;
   }
 </style>

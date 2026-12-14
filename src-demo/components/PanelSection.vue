@@ -8,7 +8,7 @@
 <template>
   <section class="panel-section">
     <h3 class="panel-section__title">
-      <cds-icon :icon="icon" class="panel-section__icon" />
+      <cds-icon class="panel-section__icon" :icon="icon" />
       {{ title }}
     </h3>
     <cds-stack gap="5">

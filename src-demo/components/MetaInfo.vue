@@ -35,8 +35,8 @@
       <img
         v-if="meta.thumbnail"
         class="meta-info__thumbnail"
-        :src="meta.thumbnail"
         alt="Model thumbnail"
+        :src="meta.thumbnail"
       />
       <KeyValueList title="Model metadata" :rows="rows" />
     </template>
