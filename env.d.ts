@@ -13,6 +13,23 @@ interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
 
+/** `@carbon/icons` ES modules ship no declarations; each exports an icon descriptor. */
+declare module '@carbon/icons/es/*' {
+  type CarbonIconElement = {
+    elem: string;
+    attrs: Record<string, string | number>;
+    content?: (CarbonIconElement | string)[];
+  };
+  const icon: {
+    elem: string;
+    attrs: Record<string, string | number>;
+    content: CarbonIconElement[];
+    name: string;
+    size: number;
+  };
+  export default icon;
+}
+
 declare module '*.vue' {
   import type { DefineComponent } from 'vue';
   const component: DefineComponent<Record<string, never>, Record<string, never>, any>;

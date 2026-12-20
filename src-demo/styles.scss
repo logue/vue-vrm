@@ -1,13 +1,27 @@
 /*
-  Global styles for the demo (Playground): IBM Plex Sans, Carbon reset/type styles,
-  and Carbon theme tokens (white / g100, switched via `data-carbon-theme`).
+  Page styles for the demo (Playground).
+
+  Carbon Web Components ship their own styles inside Shadow DOM, so do NOT
+  `@use '@carbon/styles'` (it emits the CSS of every component, ~1.3 MB).
+  The page only needs: config, type, fonts, reset, theme tokens and the UI
+  shell content offset. The layout grid is `<cds-grid>` / `<cds-column>`.
 */
-// Only what the demo needs: config, IBM Plex Sans (Latin), the reset (which
-// also applies Carbon's type reset and default type styles), and theme tokens.
-// Component styles ship inside the Carbon Web Components themselves.
 @use '@carbon/styles/scss/config' with (
   $use-per-family-plex: true,
   $use-akamai-cdn: true
+);
+@use '@carbon/styles/scss/type' with (
+  $font-families: (
+    sans: (
+      'IBM Plex Sans',
+      'IBM Plex Sans JP',
+      sans-serif
+    ),
+    mono: (
+      'IBM Plex Mono',
+      monospace
+    )
+  )
 );
 @use '@carbon/styles/scss/fonts' with (
   $fonts: (
@@ -15,17 +29,14 @@
     IBM-Plex-Serif: false
   )
 );
-@use '@carbon/type';
+@use '@carbon/styles/scss/reset';
+@use '@carbon/styles/scss/components/ui-shell/content';
+@use '@carbon/styles/scss/breakpoint' as *;
 @use '@carbon/styles/scss/theme' as carbon-theme;
 @use '@carbon/styles/scss/themes' as carbon-themes;
 
-// Include type reset
-@include type.reset();
-// Include default type styles, targets h1, h2, h3, etc
-@include type.default-type();
-// Include utility classes for type-related properties
-@include type.type-classes();
-
+// ---- Theme ------------------------------------------------------------------
+// Theme tokens as `--cds-*` custom properties; switched with `data-carbon-theme`.
 :root {
   @include carbon-theme.theme(carbon-themes.$white);
 }
@@ -35,75 +46,101 @@
 }
 
 body {
-  margin: 0;
-  background: carbon-theme.$background;
-  color: carbon-theme.$text-primary;
-}
-
-#app {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  min-block-size: 100vh;
+  background-color: var(--cds-background);
+  color: var(--cds-text-primary);
+}
+
+// ---- Header -----------------------------------------------------------------
+// Header actions use `$icon-secondary` / `$icon-primary` (hover). The slotted
+// `<cds-icon>` draws with `fill="currentColor"` inside its own shadow root, so
+// Carbon's `.cds--header__action svg` rule cannot reach it: set `color` instead.
+cds-header-global-action {
+  > cds-icon {
+    color: var(--cds-icon-secondary);
+  }
+
+  &:hover > cds-icon {
+    color: var(--cds-icon-primary);
+  }
+}
+
+// ---- Layout -----------------------------------------------------------------
+// TODO: Temporary workaround for a @carbon/web-components bug (2.69.0); remove
+// this block once Carbon declares the grid tokens on `:host`.
+// Carbon issue: (not filed yet; add the URL here once filed)
+//
+// `<cds-grid>` reads its column count, gutter and margin from these custom
+// properties, but its Shadow DOM styles declare them on `:root`, which never
+// matches inside a shadow root. Declare them on the page (values from
+// `@carbon/grid`); without them the grid collapses and the canvas grows to the
+// full page width, which also triggers a ResizeObserver loop error.
+:root {
+  --cds-grid-gutter: 2rem;
+  --cds-grid-columns: 4;
+  --cds-grid-margin: 0;
+
+  @include breakpoint(md) {
+    --cds-grid-columns: 8;
+    --cds-grid-margin: 1rem;
+  }
+
+  @include breakpoint(lg) {
+    --cds-grid-columns: 16;
+  }
+
+  @include breakpoint(max) {
+    --cds-grid-margin: 1.5rem;
+  }
+}
+
+// `cds-tabs` hides inactive tab panels with `hidden`; keep it winning over any `display` rule.
+[hidden] {
+  display: none !important;
 }
 
 .app-main {
   flex: 1;
-  // `cds-header` is fixed-positioned (48px high).
-  padding-top: 3rem;
+  // Carbon offsets `.cds--header ~ .cds--content`, but the Web Components
+  // header is `<cds-header>` (no `.cds--header` class): offset it here (48px).
+  margin-block-start: var(--cds-spacing-09);
+  // The page content is laid out on the Carbon 2x Grid (`<cds-grid>`), which
+  // provides its own margins and gutters: drop the UI shell content padding.
+  padding: 0;
 }
 
-// Embedded in the documentation site (iframe): no header/footer, size to content.
-:root[data-embedded] {
-  #app {
-    min-height: 0;
-  }
-
-  .app-main {
-    padding-top: 0;
-  }
-}
-
+// ---- Footer -----------------------------------------------------------------
 .app-footer {
+  @include type.type-style('label-01');
+
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
-  gap: var(--cds-spacing-05, 1rem);
-  min-height: 3rem; /* 48px */
-  padding: var(--cds-spacing-04, 0.75rem) var(--cds-spacing-05, 1rem);
-  background-color: var(--cds-layer-01, #f4f4f4);
-  border-top: 1px solid var(--cds-border-subtle-01, #e0e0e0);
-  color: var(--cds-text-secondary, #525252);
-  font-size: var(--cds-label-01-font-size, 0.75rem);
-  line-height: var(--cds-label-01-line-height, 1.33333);
-  letter-spacing: var(--cds-label-01-letter-spacing, 0.32px);
+  gap: var(--cds-spacing-05);
+  padding: var(--cds-spacing-05) var(--cds-spacing-07);
+  border-block-start: 1px solid var(--cds-border-subtle-01);
+  color: var(--cds-text-secondary);
+
+  a {
+    color: var(--cds-link-primary);
+  }
 }
 
-// Light-DOM wrapper for the header's global actions. Carbon WC has no element
-// for it, and its rule lives in the ui-shell component CSS we no longer load.
-.cds--header__global {
-  display: flex;
-  flex: 1 1 0%;
-  justify-content: flex-end;
-  block-size: 100%;
-}
+// ---- Embedded (iframe in the documentation site) ----------------------------
+:root[data-embedded] {
+  body {
+    min-block-size: 0;
+  }
 
-// The global action renders as a ghost button, whose icon takes the link color.
-cds-header-global-action cds-icon {
-  color: var(--cds-icon-primary, #161616);
-  fill: currentColor;
-}
+  .app-header,
+  .app-footer {
+    display: none;
+  }
 
-.header-theme-toggle {
-  display: flex;
-  align-items: center;
-  height: 100%;
-  padding-inline: var(--cds-spacing-05, 1rem);
-}
-
-.label-with-icon {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  .app-main {
+    margin-block-start: 0;
+    padding: 0;
+  }
 }

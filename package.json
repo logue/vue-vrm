@@ -60,6 +60,7 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "annealer.yaml",
     "dist",
     "README.md",
     "LICENSE"
@@ -68,6 +69,7 @@
     "dev": "rs dev --open",
     "dev:docs": "pnpm run build:demo && rs doc",
     "lint": "run-s 'lint:*' --",
+    "lint:annealer": "anyl --write .",
     "lint:rslint": "rs lint . --fix",
     "lint:prettier": "rs fmt .",
     "test": "rs test",
@@ -89,20 +91,18 @@
     "prepare": "rs hooks"
   },
   "devDependencies": {
-    "@c60/rspress": "^0.1.0",
-    "@carbon/colors": "^11.63.0",
-    "@carbon/icons": "^11.93.0",
-    "@carbon/styles": "^1.121.0",
-    "@carbon/type": "^11.72.0",
-    "@carbon/web-components": "^2.69.0",
+    "@c60/rspress": "^0.2.0",
+    "@carbon/icons": "^11.94.0",
+    "@carbon/styles": "^1.122.0",
+    "@carbon/web-components": "^2.70.0",
     "@napi-rs/canvas": "^1.2.1",
     "@pixiv/three-vrm": "^3.6.1",
     "@pixiv/three-vrm-animation": "^3.6.1",
     "@rsbuild/plugin-sass": "^2.1.0",
-    "@rsbuild/plugin-type-check": "^1.6.1",
+    "@rsbuild/plugin-type-check": "^2.0.0",
     "@rsbuild/plugin-vue": "^2.0.1",
-    "@rsdoctor/cli": "^2.0.4",
-    "@rsdoctor/core": "^2.0.4",
+    "@rsdoctor/cli": "^2.0.5",
+    "@rsdoctor/core": "^2.0.5",
     "@rsdoctor/rspack-plugin": "^1.6.5",
     "@rspress/core": "^2.2.0",
     "@rstest/adapter-rslib": "^0.12.6",
@@ -112,25 +112,26 @@
     "@testing-library/vue": "^8.1.0",
     "@tsconfig/node-lts": "^26.0.1",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/three": "^0.187.0",
     "@types/webxr": "^0.5.24",
     "@vue-devtools-rstack/rsbuild": "^0.1.0",
     "@vue/tsconfig": "^0.9.1",
     "@vueuse/core": "^15.1.0",
+    "annealer": "^0.4.1",
     "cross-env": "^10.1.0",
     "eslint-config-prettier": "^10.2.0",
-    "jsdom": "^31.2.0",
+    "jsdom": "^31.3.0",
     "npm-run-all2": "^9.1.0",
-    "prettier-plugin-yaml": "^1.4.0",
+    "prettier-plugin-yaml": "^1.4.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "rstack": "^0.10.2",
     "taze": "^21.3.0",
     "three": "^0.187.0",
-    "typescript": "^7.0.2",
-    "vize": "^0.885.0"
+    "typescript": "^7.1.2",
+    "vize": "^0.921.0"
   },
   "peerDependencies": {
     "@pixiv/three-vrm": "^3.6.0",
@@ -138,5 +139,5 @@
     "three": ">=0.187.0",
     "vue": ">=3.5.0"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.30.1"
 }
