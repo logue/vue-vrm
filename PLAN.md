@@ -11,7 +11,6 @@
 
 ## 2. 未実装の項目
 
-- **`maxHeight` prop**: キャンバスの最大高さ（px）。現在の高さは幅と `aspectRatio` から決まる。
 - **複数 `ShaderPass` の配列対応**（将来構想）: `shaderPasses: ShaderPass[]`。現在は `shaderPass` の 1 つのみ。
 
 ## 3. 次回の実装計画: リムライト (Rim Light)
