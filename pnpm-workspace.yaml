@@ -30,6 +30,8 @@ allowBuilds:
   '@parcel/watcher': true
 
 overrides:
+  # rstack 0.10.3 pins @rstest/core 1.0.0-rc.1, which cannot load jsdom 31. Remove once rstack ships 1.0.0.
+  rstack>@rstest/core: ^1.0.0
   minimatch: '>=11.0.10'
   glob: '>=15.0.0'
 
