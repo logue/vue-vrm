@@ -40,6 +40,7 @@
   const animationData = ref<AnimationData>();
   const showGrid = ref(true);
   const bgTransparent = ref(false);
+  const thumbnailOnly = ref(false);
   const isLoading = ref(false);
   const errorTitle = ref('Error');
   const errorMessage = ref<string>();
@@ -154,6 +155,7 @@
         <GeneralPanel
           v-model:show-grid="showGrid"
           v-model:bg-transparent="bgTransparent"
+          v-model:thumbnail-only="thumbnailOnly"
           @model-file="onModelFile"
           @animation-file="onAnimationFile"
           @load-sample="loadAvatarSample"
@@ -217,6 +219,7 @@
         :animation-data="animationData"
         :show-grid="showGrid"
         :bg-transparent="bgTransparent"
+        :show-thumbnail="thumbnailOnly ? 'always' : 'loading'"
         :camera-interaction="cameraInteraction"
         :auto-blink="autoBlink"
         :ambient-light="ambientLight"

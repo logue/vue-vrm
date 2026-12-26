@@ -8,6 +8,7 @@ import type { useVrmCanvas } from '@/composables/useVrmCanvas';
  * ```html
  * <figure ref="container" :style="containerStyle">
  *   <canvas ref="canvas" :tabindex="tabindex" @keydown="handleCanvasKeydown" @pointerdown="canvas.focus()" />
+ *   <img v-if="thumbnail" class="vrm-canvas__thumbnail" part="thumbnail" :src="thumbnail.src" :alt="thumbnail.alt" />
  *   <figcaption v-if="caption" class="vrm-canvas__caption" part="caption">{{ caption }}</figcaption>
  * </figure>
  * ```
@@ -16,6 +17,7 @@ import type { useVrmCanvas } from '@/composables/useVrmCanvas';
  */
 export function renderVrmCanvas(api: ReturnType<typeof useVrmCanvas>): VNode {
   const caption = api.caption.value;
+  const thumbnail = api.thumbnail.value;
   return h(
     'figure',
     {
@@ -26,10 +28,34 @@ export function renderVrmCanvas(api: ReturnType<typeof useVrmCanvas>): VNode {
       h('canvas', {
         ref: api.canvas,
         tabindex: api.tabindex.value,
-        style: { display: 'block', width: '100%', height: '100%' },
+        style: {
+          display: 'block',
+          width: '100%',
+          height: '100%',
+          // Keeps the last frame from showing around or through the thumbnail.
+          visibility: thumbnail ? 'hidden' : undefined
+        },
         onKeydown: api.handleCanvasKeydown,
         onPointerdown: () => api.canvas.value?.focus()
       }),
+      thumbnail
+        ? h('img', {
+            class: 'vrm-canvas__thumbnail',
+            part: 'thumbnail',
+            src: thumbnail.src,
+            alt: thumbnail.alt,
+            style: {
+              position: 'absolute',
+              inset: '0',
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              background: api.thumbnailBackground.value
+            },
+            onLoad: api.handleThumbnailLoad,
+            onError: api.handleThumbnailError
+          })
+        : undefined,
       caption
         ? h(
             'figcaption',

@@ -1,5 +1,5 @@
 import { type AnimationMixer } from 'three';
-import { type ShallowRef, shallowRef, watch } from 'vue';
+import { type Ref, ref, type ShallowRef, shallowRef, watch } from 'vue';
 
 import type {
   AnimationData,
@@ -30,6 +30,8 @@ export function useVrmModel(
   callbacks: VrmModelCallbacks = {}
 ): {
   vrm: ShallowRef<VRM | undefined>;
+  /** Whether the last requested model has finished loading or failed (`false` while loading). */
+  settled: Ref<boolean>;
   mixer: ShallowRef<AnimationMixer | undefined>;
   init: () => Promise<void>;
   dispose: () => void;
@@ -44,6 +46,7 @@ export function useVrmModel(
 } {
   const vrm = shallowRef<VRM>();
   const mixer = shallowRef<AnimationMixer>();
+  const settled = ref(false);
 
   // Incremented on every load request so that results of superseded
   // (out-of-order) async loads are discarded.
@@ -93,11 +96,17 @@ export function useVrmModel(
 
   async function loadModel(buffer?: ArrayBuffer): Promise<void> {
     const request = ++modelRequest;
+    settled.value = false;
     unloadModel();
     if (!buffer) return;
 
     callbacks.onModelLoading?.();
     try {
+      const ready = dependencies.beforeParse?.();
+      if (ready) {
+        await ready;
+        if (request !== modelRequest) return;
+      }
       const newVrm = await loadVrm(buffer);
       const scene = dependencies.getScene();
       if (request !== modelRequest || !scene) {
@@ -107,9 +116,11 @@ export function useVrmModel(
       autoPositionY(newVrm);
       scene.add(newVrm.scene);
       vrm.value = newVrm;
+      settled.value = true;
       callbacks.afterModelLoaded?.(newVrm);
       callbacks.onModelLoaded?.(newVrm);
     } catch (error) {
+      if (request === modelRequest) settled.value = true;
       callbacks.onModelError?.(error);
       return;
     }
@@ -174,6 +185,7 @@ export function useVrmModel(
 
   return {
     vrm,
+    settled,
     mixer,
     init,
     dispose,

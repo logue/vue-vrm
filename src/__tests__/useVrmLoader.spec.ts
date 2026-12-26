@@ -1,5 +1,10 @@
-import { describe, expect, test } from 'rstack/test';
+import { describe, expect, rs, test } from 'rstack/test';
 
+import { type GLTF, GLTFLoader, type GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
+
+import type { VRMLoaderPlugin } from '@pixiv/three-vrm';
+
+import { makeVrmGlb } from '@/__tests__/makeVrmGlb';
 import { loadVrm } from '@/composables/useVrmLoader';
 import { GLB_MAGIC, GLB_VERSION, CHUNK_TYPE_JSON } from '@/helpers/constant';
 
@@ -40,5 +45,17 @@ describe('loadVrm - input validation', () => {
     view.setUint32(12, 4, true);
     view.setUint32(16, CHUNK_TYPE_JSON, true);
     await expect(loadVrm(buffer)).rejects.toThrow(magicRegex);
+  });
+});
+
+describe('loadVrm - thumbnail', () => {
+  test('asks three-vrm to load the thumbnail', async () => {
+    const register = rs.spyOn(GLTFLoader.prototype, 'register');
+    rs.spyOn(GLTFLoader.prototype, 'parseAsync').mockResolvedValue({ userData: {} } as GLTF);
+    await expect(loadVrm(makeVrmGlb())).rejects.toThrow('Failed to extract VRM');
+
+    // GLTFLoader registers its own plugins first.
+    const plugin = register.mock.calls.at(-1)?.[0]({ json: {} } as GLTFParser) as VRMLoaderPlugin;
+    expect(plugin.metaPlugin.needThumbnailImage).toBe(true);
   });
 });

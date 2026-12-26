@@ -18,6 +18,8 @@ export type VrmModelOptions = {
 export type VrmModelDependencies = {
   /** Returns the scene to add/remove the VRM's root object from. */
   getScene: () => Scene | undefined;
+  /** Awaited before the model is parsed, which blocks the main thread. */
+  beforeParse?: () => Promise<void> | undefined;
 };
 
 export type VrmModelCallbacks = {

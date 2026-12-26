@@ -9,7 +9,7 @@ import { GLB_MAGIC, GLB_VERSION, CHUNK_TYPE_JSON } from '@/helpers/constant';
  * @returns The parsed JSON content of the GLB.
  * @throws If the GLB is invalid or the JSON chunk cannot be parsed.
  */
-function parseGlbJson(buffer: ArrayBuffer): Record<string, unknown> {
+export function parseGlbJson(buffer: ArrayBuffer): Record<string, unknown> {
   if (buffer.byteLength < 20) {
     throw new Error('[VrmCanvas] Invalid GLB: buffer too small');
   }
