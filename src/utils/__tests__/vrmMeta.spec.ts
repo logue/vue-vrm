@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@rstest/core';
+import { describe, expect, it } from 'rstack/test';
 
 import type { VRM0Meta, VRM1Meta } from '@pixiv/three-vrm';
 import type { Texture } from 'three';
