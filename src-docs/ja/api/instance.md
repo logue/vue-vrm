@@ -54,6 +54,8 @@ description: vue-vrmコンポーネントのインスタンスから呼べるメ
 
 フィールドはVRMのバージョンによって異なるので、先に`metaVersion`で判別してください。`'1'`のときは`name`、`authors`、`licenseUrl`、`commercialUsage`などのVRM 1.0のフィールドを持ちます。`'0'`のときは`title`、`author`、`licenseName`、`commercialUssageName`などのVRM 0.xのフィールドを持ちます。サムネイルは`thumbnail`にPNGのデータURLで入るので、そのまま`JSON.stringify`に渡せます。`model:loaded`のあとに呼び出してください。
 
+各フィールドと値の意味は、[モデルのメタ情報](../guide/metadata)を参照してください。
+
 ## カメラと出力
 
 | メソッド                     | 戻り値   | 説明                                                                                                                         |

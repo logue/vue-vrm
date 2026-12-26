@@ -1,0 +1,174 @@
+---
+description: vue-vrmをインストールし、手元のファイルからVRMモデルを表示する手順と、パッケージの公開内容を説明します。
+---
+
+import { PackageManagerTabs, Prompt, Tab, Tabs } from '@rspress/core/theme';
+
+import { CdnLabel } from '../../components/CdnLabel.tsx';
+
+# 導入
+
+## インストール
+
+コンポーネントとpeer dependenciesを一緒にインストールします。
+
+<PackageManagerTabs command="install vue-vrm three @pixiv/three-vrm @pixiv/three-vrm-animation" />
+
+コーディングエージェントにセットアップを任せることもできます。
+
+<Prompt
+  eyebrow="AIエージェント向け"
+  title="vue-vrmをセットアップする"
+  description="このプロンプトをコーディングエージェントに渡すと、インストールと初期設定を任せられます。"
+  prompt={[
+    'このプロジェクトにvue-vrm（Vue 3用のVRMアバター表示コンポーネント）をセットアップしてください。',
+    '',
+    '1. https://logue.dev/vue-vrm/llms.txt を読み、必要なページを参照する。',
+    '2. プロジェクトがVue 3を使っていることを確認し、ロックファイルからパッケージマネージャーを判別する。',
+    '3. そのパッケージマネージャーでvue-vrm、three、@pixiv/three-vrm、@pixiv/three-vrm-animationをインストールする。',
+    "4. 'vue-vrm'からVrmCanvasをimportし、ユーザーが選んだ.vrmファイルをArrayBufferとして読み、:model-dataに渡す表示コンポーネントを作成する。",
+    '5. モデルファイルをアプリに同梱したり、公開URLから読み込んだりしない。サーバーから読み込む必要がある場合は、先に実装例のページを読み、ファイルのライセンスを質問する。',
+    '6. threeが1つのバージョンだけインストールされていることを確認する。',
+    '7. プロジェクトの型チェックとビルドを実行し、自分の変更で生じたエラーを修正する。'
+  ].join('\n')}
+/>
+
+## 最小構成の例
+
+手元のファイルを`ArrayBuffer`として読み、`model-data`に渡します。
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue';
+  import { VrmCanvas } from 'vue-vrm';
+
+  const modelData = ref<ArrayBuffer>();
+
+  async function onFile(event: Event): Promise<void> {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (file) modelData.value = await file.arrayBuffer();
+  }
+</script>
+
+<template>
+  <input type="file" accept=".vrm" @change="onFile" />
+  <VrmCanvas :model-data="modelData" show-grid />
+</template>
+```
+
+モデルは床（`y = 0`）に立つ位置に置かれ、全身が収まるようにカメラが動きます。
+
+:::tip
+`model-data`に新しいバッファーを渡すとモデルが差し替わります。`undefined`を渡すとモデルを外します。
+:::
+
+## サーバーから読み込む
+
+:::warning アセットのライセンスに注意してください
+モデルとそのアセット（テクスチャなど）をすべて含めて自分が著作権を持っている場合を除き、**実体ファイルを直接呼び出す実装はしないでください**。公開URLから読み込んだり、アプリにファイルを同梱したりする実装がこれにあたります。安全にファイルを届ける方法は[実装例](../examples/)を参照してください。
+:::
+
+バイト列を取得し、レスポンスを`ArrayBuffer`として読みます。
+
+```ts
+const response = await fetch('/api/vrm/my-avatar');
+if (!response.ok) throw new Error(`HTTP ${String(response.status)}`);
+modelData.value = await response.arrayBuffer();
+```
+
+モデルファイルを公開URLにせずに配信するサーバー側のコードは、[実装例](../examples/)を参照してください。
+
+## パッケージの公開内容
+
+| エクスポート                                              | 説明                                                                                                                 |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `VrmCanvas`                                               | Vueコンポーネントです。                                                                                              |
+| `VrmCanvasExposed`                                        | テンプレート参照から使えるインスタンスAPIの型です。                                                                  |
+| `useVrmCanvas`、`vrmCanvasProps`、`vrmCanvasEmits`        | コンポーネントの中身であるcomposableと、propsとemitsの定義です。独自のラッパーを作るときに使います。                 |
+| `loadVrm`、`loadVRMAnimation`、`createMixerWithClips`など | ヘルパー関数です。[ユーティリティ](../api/utilities)を参照してください。                                             |
+| `Meta`                                                    | パッケージのバージョンとビルド日時です。                                                                             |
+| `vue-vrm/wc`                                              | `defineCustomElement`で包んだコンポーネントと`register()`です。[Web Component](./web-components)を参照してください。 |
+| `vue-vrm/wc-auto`                                         | `vue-vrm/wc`と同じですが、importするだけで`<vrm-canvas>`を登録します。                                               |
+| `vue-vrm/umd`、`vue-vrm/wc/umd`、`vue-vrm/wc-auto/umd`    | CommonJS／AMDローダー向けのUMDビルドです。                                                                           |
+
+## CDNから使う \{#using-from-a-cdn}
+
+vue-vrmはバンドラーなしでも使えます。[import map](https://developer.mozilla.org/ja/docs/Web/HTML/Reference/Elements/script/type/importmap)を使って、jsDelivrかunpkgからESMファイルを読み込みます。
+
+<Tabs groupId="cdn">
+<Tab label={<CdnLabel name="jsdelivr" />} value="jsdelivr">
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "vue-vrm": "https://cdn.jsdelivr.net/npm/vue-vrm@0.4/dist/index.es.js",
+      "vue": "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.prod.js",
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188/examples/jsm/",
+      "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3/lib/three-vrm.module.js",
+      "@pixiv/three-vrm-animation": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm-animation@3/lib/three-vrm-animation.module.js"
+    }
+  }
+</script>
+```
+
+</Tab>
+<Tab label={<CdnLabel name="unpkg" />} value="unpkg">
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "vue-vrm": "https://unpkg.com/vue-vrm@0.4/dist/index.es.js",
+      "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js",
+      "three": "https://unpkg.com/three@0.188/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.188/examples/jsm/",
+      "@pixiv/three-vrm": "https://unpkg.com/@pixiv/three-vrm@3/lib/three-vrm.module.js",
+      "@pixiv/three-vrm-animation": "https://unpkg.com/@pixiv/three-vrm-animation@3/lib/three-vrm-animation.module.js"
+    }
+  }
+</script>
+```
+
+</Tab>
+</Tabs>
+
+続いて、アプリにコンポーネントを登録します。
+
+```html
+<div id="app">
+  <input type="file" accept=".vrm" @change="onFile" />
+  <vrm-canvas :model-data="modelData" show-grid></vrm-canvas>
+</div>
+
+<script type="module">
+  import { createApp, ref } from 'vue';
+  import { VrmCanvas } from 'vue-vrm';
+
+  createApp({
+    components: { VrmCanvas },
+    setup() {
+      const modelData = ref();
+      const onFile = async event => {
+        const file = event.target.files?.[0];
+        if (file) modelData.value = await file.arrayBuffer();
+      };
+      return { modelData, onFile };
+    }
+  }).mount('#app');
+</script>
+```
+
+:::warning 依存パッケージは1つずつだけ読み込んでください
+Vueが2つ読み込まれるとリアクティビティが壊れ、`three`が2つ読み込まれるとthree.jsのオブジェクト同士が連携できなくなります。上の例のように各パッケージを1つのURLに対応させ、`three`と`three/addons/`は同じバージョンにしてください。jsDelivrの`/+esm`のURLは使わないでください。パッケージごとに依存のバージョンが別々に固定されるため、重複が起きやすくなります。
+:::
+
+- `vue.esm-browser.prod.js`にはテンプレートコンパイラーが含まれているので、上の例のようなDOM内テンプレートが使えます。
+- import mapは、どの`<script type="module">`よりも前に書いてください。
+- `*.umd.js`はCommonJS／AMDローダー向けのビルドなので、通常の`<script>`タグでは読み込めません。
+
+## 次のステップ
+
+- [使い方](./usage) — サイズ、背景、エラー処理、スクリーンショット。
+- [アニメーション](./animation) — VRMAファイルを再生します。

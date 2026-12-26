@@ -2,23 +2,38 @@
 description: 构建使用 vue-vrm 的应用时，把 three.js 和 three-vrm 从主包中拆分出来的技巧。
 ---
 
+import { Tab, Tabs } from '@rspress/core/theme';
+
 # 打包技巧
 
 three.js 和 three-vrm 体积较大。把它们拆分成独立的 chunk，可以减小主包体积，并让浏览器单独缓存。
 
-## Vite
+## 拆分 chunk
 
-```ts
-// vite.config.ts
+<Tabs groupId="bundler">
+<Tab label="Vite" value="vite">
+
+```ts filename="vite.config.ts"
+// Vite 8 或更高版本
 import { defineConfig } from 'vite';
 
 export default defineConfig({
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes('/node_modules/three/')) return 'three';
-          if (id.includes('/node_modules/@pixiv/')) return 'three-vrm';
+        codeSplitting: {
+          groups: [
+            {
+              name: 'three',
+              test: /node_modules[\\/]three[\\/]/,
+              priority: 2
+            },
+            {
+              name: 'three-vrm',
+              test: /node_modules[\\/]@pixiv[\\/]/,
+              priority: 1
+            }
+          ]
         }
       }
     }
@@ -26,10 +41,10 @@ export default defineConfig({
 });
 ```
 
-## Rsbuild
+</Tab>
+<Tab label="Rsbuild" value="rsbuild">
 
-```ts
-// rsbuild.config.ts
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -44,6 +59,9 @@ export default defineConfig({
   }
 });
 ```
+
+</Tab>
+</Tabs>
 
 ## 懒加载
 

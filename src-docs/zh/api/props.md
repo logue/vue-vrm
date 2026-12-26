@@ -19,17 +19,18 @@ description: vue-vrm 组件接受的全部 props，包括类型和默认值。
 
 ## 画布
 
-| Prop             | 类型               | 默认值      | 说明                                                            |
-| ---------------- | ------------------ | ----------- | --------------------------------------------------------------- |
-| `width`          | `number \| string` | `480`       | 宽度（像素），或 `'100%'` 等 CSS 长度以跟随父元素。             |
-| `max-width`      | `number`           | `undefined` | 宽度上限。                                                      |
-| `aspect-ratio`   | `number`           | `3 / 4`     | 宽度除以高度。                                                  |
-| `bg-transparent` | `boolean`          | `false`     | 透明背景。                                                      |
-| `bg-image`       | `string`           | `undefined` | 背景图片 URL。设置 `bg-transparent` 时会被忽略。                |
-| `show-grid`      | `boolean`          | `false`     | 在地面上显示网格。                                              |
-| `caption`        | `string`           | `undefined` | 叠加显示在画布底部的 `<figcaption>` 文本。                      |
-| `tabindex`       | `number`           | `undefined` | 画布的 `tabindex`。省略时，启用 Q/E 滚转则为 `0`，否则为 `-1`。 |
-| `shader-pass`    | `ShaderPass`       | `undefined` | 渲染后应用的 three.js `ShaderPass`。                            |
+| Prop             | 类型               | 默认值      | 说明                                                               |
+| ---------------- | ------------------ | ----------- | ------------------------------------------------------------------ |
+| `width`          | `number \| string` | `480`       | 宽度（像素），或 `'100%'` 等 CSS 长度以跟随父元素。                |
+| `max-width`      | `number`           | `undefined` | 宽度上限。                                                         |
+| `aspect-ratio`   | `number`           | `3 / 4`     | 宽度除以高度。                                                     |
+| `bg-transparent` | `boolean`          | `false`     | 透明背景。                                                         |
+| `bg-image`       | `string`           | `undefined` | 背景图片 URL。设置 `bg-transparent` 时会被忽略。                   |
+| `show-thumbnail` | `VrmThumbnailMode` | `'loading'` | 何时显示模型内嵌的缩略图。请参阅[用法](../guide/usage#thumbnail)。 |
+| `show-grid`      | `boolean`          | `false`     | 在地面上显示网格。                                                 |
+| `caption`        | `string`           | `undefined` | 叠加显示在画布底部的 `<figcaption>` 文本。                         |
+| `tabindex`       | `number`           | `undefined` | 画布的 `tabindex`。省略时，启用 Q/E 滚转则为 `0`，否则为 `-1`。    |
+| `shader-pass`    | `ShaderPass`       | `undefined` | 渲染后应用的 three.js `ShaderPass`。                               |
 
 ## 渲染 {#rendering}
 
@@ -140,6 +141,8 @@ type CameraInteractionOptions = {
   maxDistance?: number;
   rollSpeed?: number;
 };
+
+type VrmThumbnailMode = 'loading' | 'always' | 'never';
 
 type VrmRenderTargets = { renderer: WebGLRenderer; scene: Scene; camera: PerspectiveCamera };
 
