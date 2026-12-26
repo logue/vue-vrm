@@ -46,7 +46,7 @@ The drawing buffer follows the actual size of the element, so the image stays sh
 
 ## Thumbnail {#thumbnail}
 
-If the VRM file contains a thumbnail, it is shown until the avatar is ready. Use `show-thumbnail` to change this. It is available in vue-vrm 0.4.1 or later.
+If the VRM file contains a thumbnail, it is shown until the avatar is ready. Use `show-thumbnail` to change this. It is available in vue-vrm 0.5.0 or later.
 
 | Value     | Effect                                                    |
 | --------- | --------------------------------------------------------- |

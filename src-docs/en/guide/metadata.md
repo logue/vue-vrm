@@ -14,7 +14,7 @@ See [Official documents](#official-documents) for the full definitions.
 
 ## Reading the metadata {#reading}
 
-Call `getMeta()` after `model:loaded`. It is available in vue-vrm 0.4.1 or later. The type also covers VRM 0.x, which has different fields, so check `metaVersion` (`'1'` or `'0'`) first.
+Call `getMeta()` after `model:loaded`. It is available in vue-vrm 0.5.0 or later. The type also covers VRM 0.x, which has different fields, so check `metaVersion` (`'1'` or `'0'`) first.
 
 ```vue
 <script setup lang="ts">

@@ -14,7 +14,7 @@ VRMファイルには、名前や作者などの基本情報と、モデルの�
 
 ## メタ情報の取得 {#reading}
 
-`model:loaded`のあとに`getMeta()`を呼び出します。vue-vrm 0.4.1以降で使えます。型にはフィールドの異なるVRM 0.xも含まれるので、先に`metaVersion`（`'1'`または`'0'`）を確認してください。
+`model:loaded`のあとに`getMeta()`を呼び出します。vue-vrm 0.5.0以降で使えます。型にはフィールドの異なるVRM 0.xも含まれるので、先に`metaVersion`（`'1'`または`'0'`）を確認してください。
 
 ```vue
 <script setup lang="ts">

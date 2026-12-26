@@ -14,7 +14,7 @@ VRM 文件带有元信息，包括名称、作者等基本信息，以及模型�
 
 ## 读取元信息 {#reading}
 
-请在 `model:loaded` 之后调用 `getMeta()`。vue-vrm 0.4.1 及更高版本可用。类型中还包含字段不同的 VRM 0.x，因此请先检查 `metaVersion`（`'1'` 或 `'0'`）。
+请在 `model:loaded` 之后调用 `getMeta()`。vue-vrm 0.5.0 及更高版本可用。类型中还包含字段不同的 VRM 0.x，因此请先检查 `metaVersion`（`'1'` 或 `'0'`）。
 
 ```vue
 <script setup lang="ts">

@@ -19,6 +19,7 @@
   import GeneralPanel from './components/panels/GeneralPanel.vue';
   import LightPanel from './components/panels/LightPanel.vue';
   import MetaInfo from './components/MetaInfo.vue';
+  import { type BustUpCamera, bustUpCamera } from './utils/bustUp';
 
   import Document from '@carbon/icons/es/document/16.js';
   import FaceSatisfied from '@carbon/icons/es/face--satisfied/16.js';
@@ -78,6 +79,23 @@
     directionalLight.value = defaultDirectionalLight();
   }
 
+  /** Camera props of the bust-up shot; `undefined` frames the whole model. */
+  const bustUp = ref<BustUpCamera>();
+
+  function resetCamera(): void {
+    bustUp.value = undefined;
+    vrmCanvas.value?.resetCamera();
+  }
+
+  function moveToBustUp(): void {
+    const vrm = vrmCanvas.value?.getVrm();
+    const camera = vrmCanvas.value?.getCamera();
+    if (!(vrm && camera)) return;
+    // Undo roll and re-center on the current pose, which the offset is relative to.
+    vrmCanvas.value?.resetCamera();
+    bustUp.value = bustUpCamera(vrm, camera.fov);
+  }
+
   const cameraState = ref<VrmCameraState>();
   const sceneState = ref<VrmSceneState>();
   const meta = ref<VrmMeta>();
@@ -89,6 +107,7 @@
   }
 
   function onModelLoaded(): void {
+    bustUp.value = undefined;
     isLoading.value = false;
     refreshSceneState();
     meta.value = vrmCanvas.value?.getMeta();
@@ -168,7 +187,7 @@
         role="tabpanel"
         aria-labelledby="tab-camera"
       >
-        <CameraPanel v-model="interaction" :state="cameraState" @reset="vrmCanvas?.resetCamera()" />
+        <CameraPanel v-model="interaction" :state="cameraState" @reset="resetCamera" />
       </section>
       <section
         id="panel-light"
@@ -196,6 +215,7 @@
           :names="expressionNames"
           @change="(name, weight) => vrmCanvas?.setExpression(name, weight)"
           @reset="vrmCanvas?.resetExpressions()"
+          @bust-up="moveToBustUp"
         />
       </section>
       <section id="panel-meta" class="demo-panel" hidden role="tabpanel" aria-labelledby="tab-meta">
@@ -220,6 +240,9 @@
         :show-grid="showGrid"
         :bg-transparent="bgTransparent"
         :show-thumbnail="thumbnailOnly ? 'always' : 'loading'"
+        :camera-distance="bustUp?.distance"
+        :camera-offset="bustUp?.offset"
+        :camera-look-at="bustUp?.lookAt"
         :camera-interaction="cameraInteraction"
         :auto-blink="autoBlink"
         :ambient-light="ambientLight"

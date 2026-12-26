@@ -9,6 +9,7 @@
   import FaceSatisfied16 from '@carbon/icons/es/face--satisfied/16.js';
   import Microphone16 from '@carbon/icons/es/microphone/16.js';
   import Reset16 from '@carbon/icons/es/reset/16.js';
+  import UserAvatar16 from '@carbon/icons/es/user--avatar/16.js';
   import View16 from '@carbon/icons/es/view/16.js';
   import ViewOff16 from '@carbon/icons/es/view--off/16.js';
 
@@ -22,7 +23,7 @@
    */
   const props = defineProps<{ names: VrmExpressionNames }>();
 
-  const emit = defineEmits<{ change: [name: string, weight: number]; reset: [] }>();
+  const emit = defineEmits<{ change: [name: string, weight: number]; reset: []; 'bust-up': [] }>();
 
   const autoBlink = defineModel<boolean>('autoBlink', { required: true });
 
@@ -91,6 +92,10 @@
         frequently, such as sliders or lip sync. The <code>expressions</code> prop is intended for
         declarative use, such as occasionally switching facial expressions.
       </cds-callout-notification>
+      <cds-button kind="tertiary" size="sm" @click="emit('bust-up')">
+        Move camera to bust-up
+        <cds-icon slot="icon" :icon="UserAvatar16" />
+      </cds-button>
       <cds-accordion>
         <cds-accordion-item v-for="category in categories" :key="category.id">
           <span slot="title" class="expression-panel__category">
