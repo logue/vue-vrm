@@ -154,8 +154,9 @@ validate changes with `pnpm run build:docs`.
 ### Directory Structure & File Organization
 
 - **`types/`** — Type-only definitions:
-  - `.d.ts`: Type aliases, interfaces, generic types (no values)
-  - `.ts`: Type definitions paired with default values or constants
+  - Always use `.ts`, even for files that contain only types
+  - Do not use `.d.ts` under `src/`: TypeScript does not emit `.d.ts` sources to `dist/`,
+    so the published declarations would reference missing files
 - **`interfaces/`** — Use only when:
   - Multiple inheritance levels needed
   - Clear contract inheritance matters
