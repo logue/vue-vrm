@@ -44,6 +44,36 @@ The drawing buffer follows the actual size of the element, so the image stays sh
 </template>
 ```
 
+## Thumbnail {#thumbnail}
+
+If the VRM file contains a thumbnail, it is shown until the avatar is ready. Use `show-thumbnail` to change this. It is available in vue-vrm 0.4.1 or later.
+
+| Value     | Effect                                                    |
+| --------- | --------------------------------------------------------- |
+| `loading` | Shows the thumbnail while the model is loading (default). |
+| `always`  | Shows the thumbnail instead of the avatar.                |
+| `never`   | Never shows the thumbnail.                                |
+
+For example, you can show the thumbnail instead of drawing the avatar while the page is inactive. vue-vrm does not detect whether the page is active, so pass your own state:
+
+```vue
+<template>
+  <VrmCanvas :model-data="modelData" :show-thumbnail="active ? 'loading' : 'always'" />
+</template>
+```
+
+While the thumbnail is shown with `always`, the avatar is not updated or drawn, so animations pause and the `render` prop is not called. The model stays loaded, and the avatar returns as soon as you switch back. Models without a thumbnail always show the avatar.
+
+To turn off the thumbnail shown before the avatar is drawn, set `show-thumbnail="never"`. To turn it off and still show the thumbnail while the page is inactive, switch between `never` and `always`:
+
+```vue
+<template>
+  <VrmCanvas :model-data="modelData" :show-thumbnail="active ? 'never' : 'always'" />
+</template>
+```
+
+To style the image from outside a Web Component, use `::part(thumbnail)`.
+
 ## Loading state and errors
 
 Use the events to show a loading indicator and report failures:

@@ -43,6 +43,7 @@ export type {
   VrmRenderTargets,
   VrmResizePayload
 } from '@/types/VrmRenderTypes';
+export type { VrmThumbnailMode } from '@/types/VrmThumbnailTypes';
 export { VRMExpressionPresetName } from '@pixiv/three-vrm';
 export { validateVrm, validateVrma } from '@/utils/validateGlb';
 

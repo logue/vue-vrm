@@ -54,6 +54,8 @@ The renderer is created after mount, and the model after it has loaded. Until th
 
 The fields depend on the VRM version, so narrow on `metaVersion` first. When it is `'1'`, the result has the VRM 1.0 fields such as `name`, `authors`, `licenseUrl`, and `commercialUsage`. When it is `'0'`, it has the VRM 0.x fields such as `title`, `author`, `licenseName`, and `commercialUssageName`. The thumbnail is returned as a PNG data URL in `thumbnail`, so the result can be passed to `JSON.stringify` as is. Call it after `model:loaded`.
 
+For the meaning of each field and value, see [Model Metadata](../guide/metadata).
+
 ## Camera and output
 
 | Method                       | Returns  | Description                                                                                                                |

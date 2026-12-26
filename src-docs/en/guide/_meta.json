@@ -13,6 +13,7 @@
   "animation",
   "expressions",
   "camera-and-lighting",
+  "metadata",
   "web-components",
   "bundling"
 ]

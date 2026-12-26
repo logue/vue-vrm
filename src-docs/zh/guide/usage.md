@@ -44,6 +44,36 @@ description: vue-vrm 的日常用法：画布尺寸、背景和网格、加载�
 </template>
 ```
 
+## 缩略图 {#thumbnail}
+
+如果 VRM 文件包含缩略图，在头像准备好之前会显示该缩略图。可以用 `show-thumbnail` 更改此行为。vue-vrm 0.4.1 及更高版本可用。
+
+| 取值      | 效果                                 |
+| --------- | ------------------------------------ |
+| `loading` | 在模型加载期间显示缩略图（默认值）。 |
+| `always`  | 显示缩略图来代替头像。               |
+| `never`   | 从不显示缩略图。                     |
+
+例如，可以在页面处于非活动状态时显示缩略图，而不渲染头像。vue-vrm 不会判断页面是否处于活动状态，请传入你自己的状态：
+
+```vue
+<template>
+  <VrmCanvas :model-data="modelData" :show-thumbnail="active ? 'loading' : 'always'" />
+</template>
+```
+
+用 `always` 显示缩略图期间，头像既不更新也不渲染，因此动画会暂停，`render` 也不会被调用。模型保持已加载状态，切换回来后会立即显示头像。没有缩略图的模型始终显示头像。
+
+要禁用头像开始渲染之前的缩略图，请设置 `show-thumbnail="never"`。如果要禁用它，但仍在页面处于非活动状态时显示缩略图，请在 `never` 和 `always` 之间切换：
+
+```vue
+<template>
+  <VrmCanvas :model-data="modelData" :show-thumbnail="active ? 'never' : 'always'" />
+</template>
+```
+
+要从 Web Component 外部设置图片样式，请使用 `::part(thumbnail)`。
+
 ## 加载状态与错误
 
 使用事件显示加载提示并报告错误：

@@ -10,6 +10,7 @@
   /** Model / animation files and canvas display options. */
   const showGrid = defineModel<boolean>('showGrid', { required: true });
   const bgTransparent = defineModel<boolean>('bgTransparent', { required: true });
+  const thumbnailOnly = defineModel<boolean>('thumbnailOnly', { required: true });
 
   const emit = defineEmits<{
     'model-file': [buffer: ArrayBuffer];
@@ -76,6 +77,11 @@
         label-text="Transparent background"
         :toggled="bgTransparent"
         @cds-toggle-changed="bgTransparent = toggled($event)"
+      />
+      <cds-toggle
+        label-text="Show thumbnail instead of the avatar"
+        :toggled="thumbnailOnly"
+        @cds-toggle-changed="thumbnailOnly = toggled($event)"
       />
     </PanelSection>
   </cds-stack>

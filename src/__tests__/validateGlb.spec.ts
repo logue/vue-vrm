@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@rstest/core';
+import { describe, expect, test } from 'rstack/test';
 
 import { GLB_MAGIC, GLB_VERSION, CHUNK_TYPE_JSON } from '@/helpers/constant';
 import { validateVrm, validateVrma } from '@/utils/validateGlb';

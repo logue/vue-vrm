@@ -31,7 +31,7 @@ groups:
 
   # Background and overlays
   - name: vrm-background
-    match: [bg-transparent, bg-image, show-grid, caption]
+    match: [bg-transparent, bg-image, show-thumbnail, show-grid, caption]
     sort: listed
     before: other
 

@@ -1,4 +1,4 @@
-import { type VRM, VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+import { type VRM, VRMLoaderPlugin, VRMMetaLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { Box3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -16,7 +16,13 @@ export async function loadVrm(buffer: ArrayBuffer): Promise<VRM> {
   validateVrm(buffer);
 
   const loader = new GLTFLoader();
-  loader.register(parser => new VRMLoaderPlugin(parser));
+  loader.register(
+    parser =>
+      new VRMLoaderPlugin(parser, {
+        // Off by default in three-vrm; without it `vrm.meta` has no thumbnail.
+        metaPlugin: new VRMMetaLoaderPlugin(parser, { needThumbnailImage: true })
+      })
+  );
 
   const gltf = await loader.parseAsync(buffer, '');
   const vrm = (gltf.userData as { vrm?: VRM }).vrm;

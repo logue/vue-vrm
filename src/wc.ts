@@ -24,6 +24,7 @@ export type {
   VrmRenderTargets,
   VrmResizePayload
 } from '@/types/VrmRenderTypes';
+export type { VrmThumbnailMode } from '@/types/VrmThumbnailTypes';
 
 // Wrap the same composable for use as a Web Component.
 // Events are dispatched as `CustomEvent`s whose `detail` is the argument array.

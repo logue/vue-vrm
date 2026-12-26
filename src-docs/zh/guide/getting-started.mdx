@@ -1,0 +1,174 @@
+---
+description: 安装 vue-vrm，从本地文件显示 VRM 模型，并了解包导出的内容。
+---
+
+import { PackageManagerTabs, Prompt, Tab, Tabs } from '@rspress/core/theme';
+
+import { CdnLabel } from '../../components/CdnLabel.tsx';
+
+# 快速开始
+
+## 安装
+
+将组件与 peer dependencies 一起安装：
+
+<PackageManagerTabs command="install vue-vrm three @pixiv/three-vrm @pixiv/three-vrm-animation" />
+
+也可以让编程智能体完成配置：
+
+<Prompt
+  eyebrow="供 AI 智能体使用"
+  title="配置 vue-vrm"
+  description="将此提示词复制给编程智能体，即可由它完成安装和配置。"
+  prompt={[
+    '请在此项目中配置 vue-vrm（适用于 Vue 3 的 VRM 头像显示组件）。',
+    '',
+    '1. 阅读 https://logue.dev/vue-vrm/llms.txt ，并打开所需的页面。',
+    '2. 确认项目使用 Vue 3，并根据锁文件判断所用的包管理器。',
+    '3. 使用该包管理器安装 vue-vrm、three、@pixiv/three-vrm 和 @pixiv/three-vrm-animation。',
+    "4. 创建一个显示组件：从 'vue-vrm' 导入 VrmCanvas，把用户选择的 .vrm 文件读取为 ArrayBuffer，并传给 :model-data。",
+    '5. 不要把模型文件打包进应用，也不要从公开 URL 加载。如果需要从服务器加载，请先阅读示例页面，并向我询问文件的许可协议。',
+    '6. 确认只安装了一个版本的 three。',
+    '7. 运行项目的类型检查和构建，并修复由你的改动引起的错误。'
+  ].join('\n')}
+/>
+
+## 最小示例
+
+把本地文件读取为 `ArrayBuffer`，传给 `model-data`：
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue';
+  import { VrmCanvas } from 'vue-vrm';
+
+  const modelData = ref<ArrayBuffer>();
+
+  async function onFile(event: Event): Promise<void> {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (file) modelData.value = await file.arrayBuffer();
+  }
+</script>
+
+<template>
+  <input type="file" accept=".vrm" @change="onFile" />
+  <VrmCanvas :model-data="modelData" show-grid />
+</template>
+```
+
+模型会被放在地面（`y = 0`）上，相机会移动到能看到整个模型的位置。
+
+:::tip
+给 `model-data` 传入新的缓冲区会替换当前模型；传入 `undefined` 则卸载模型。
+:::
+
+## 从服务器加载
+
+:::warning 注意素材的许可协议
+除非你拥有模型及其全部素材（纹理等）的著作权，否则**请不要编写直接加载实体文件的代码**，例如从公开 URL 加载或把文件打包进应用。安全分发文件的方法请参阅[示例](../examples/)。
+:::
+
+获取字节数据，并把响应读取为 `ArrayBuffer`：
+
+```ts
+const response = await fetch('/api/vrm/my-avatar');
+if (!response.ok) throw new Error(`HTTP ${String(response.status)}`);
+modelData.value = await response.arrayBuffer();
+```
+
+不以公开 URL 暴露模型文件的服务端代码，请参阅[示例](../examples/)。
+
+## 包导出
+
+| 导出                                                     | 说明                                                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `VrmCanvas`                                              | Vue 组件。                                                                                       |
+| `VrmCanvasExposed`                                       | 通过模板引用暴露的实例 API 的类型。                                                              |
+| `useVrmCanvas`、`vrmCanvasProps`、`vrmCanvasEmits`       | 组件背后的 composable 以及 props／emits 定义，用于编写你自己的包装组件。                         |
+| `loadVrm`、`loadVRMAnimation`、`createMixerWithClips` 等 | 辅助函数。请参阅[工具函数](../api/utilities)。                                                   |
+| `Meta`                                                   | 包的版本和构建日期。                                                                             |
+| `vue-vrm/wc`                                             | 用 `defineCustomElement` 包装的组件以及 `register()`。请参阅 [Web Component](./web-components)。 |
+| `vue-vrm/wc-auto`                                        | 与 `vue-vrm/wc` 相同，但在导入时自动注册 `<vrm-canvas>`。                                        |
+| `vue-vrm/umd`、`vue-vrm/wc/umd`、`vue-vrm/wc-auto/umd`   | 面向 CommonJS／AMD 加载器的 UMD 构建。                                                           |
+
+## 通过 CDN 使用 \{#using-from-a-cdn}
+
+vue-vrm 无需打包工具也能使用。通过 [import map](https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/script/type/importmap) 从 jsDelivr 或 unpkg 加载 ESM 文件：
+
+<Tabs groupId="cdn">
+<Tab label={<CdnLabel name="jsdelivr" />} value="jsdelivr">
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "vue-vrm": "https://cdn.jsdelivr.net/npm/vue-vrm@0.4/dist/index.es.js",
+      "vue": "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.prod.js",
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188/examples/jsm/",
+      "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3/lib/three-vrm.module.js",
+      "@pixiv/three-vrm-animation": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm-animation@3/lib/three-vrm-animation.module.js"
+    }
+  }
+</script>
+```
+
+</Tab>
+<Tab label={<CdnLabel name="unpkg" />} value="unpkg">
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "vue-vrm": "https://unpkg.com/vue-vrm@0.4/dist/index.es.js",
+      "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js",
+      "three": "https://unpkg.com/three@0.188/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.188/examples/jsm/",
+      "@pixiv/three-vrm": "https://unpkg.com/@pixiv/three-vrm@3/lib/three-vrm.module.js",
+      "@pixiv/three-vrm-animation": "https://unpkg.com/@pixiv/three-vrm-animation@3/lib/three-vrm-animation.module.js"
+    }
+  }
+</script>
+```
+
+</Tab>
+</Tabs>
+
+然后在应用中注册组件：
+
+```html
+<div id="app">
+  <input type="file" accept=".vrm" @change="onFile" />
+  <vrm-canvas :model-data="modelData" show-grid></vrm-canvas>
+</div>
+
+<script type="module">
+  import { createApp, ref } from 'vue';
+  import { VrmCanvas } from 'vue-vrm';
+
+  createApp({
+    components: { VrmCanvas },
+    setup() {
+      const modelData = ref();
+      const onFile = async event => {
+        const file = event.target.files?.[0];
+        if (file) modelData.value = await file.arrayBuffer();
+      };
+      return { modelData, onFile };
+    }
+  }).mount('#app');
+</script>
+```
+
+:::warning 每个依赖只加载一次
+加载两份 Vue 会破坏响应式系统，加载两份 `three` 会使 three.js 对象无法协同工作。请像上面的示例那样把每个包映射到唯一的 URL，并让 `three` 与 `three/addons/` 使用相同的版本。不要使用 jsDelivr 的 `/+esm` URL：它会为每个包单独固定依赖版本，很容易造成重复加载。
+:::
+
+- `vue.esm-browser.prod.js` 包含模板编译器，因此可以使用上面示例中的 DOM 内模板。
+- import map 必须写在所有 `<script type="module">` 之前。
+- `*.umd.js` 是面向 CommonJS／AMD 加载器的构建，无法用普通的 `<script>` 标签加载。
+
+## 下一步
+
+- [用法](./usage) — 尺寸、背景、错误处理和截图。
+- [动画](./animation) — 播放 VRMA 文件。

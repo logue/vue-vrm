@@ -54,6 +54,8 @@ description: vue-vrm 组件实例暴露的方法，用于播放控制、截图�
 
 字段因 VRM 版本而异，因此请先根据 `metaVersion` 进行区分。为 `'1'` 时，包含 `name`、`authors`、`licenseUrl`、`commercialUsage` 等 VRM 1.0 字段。为 `'0'` 时，包含 `title`、`author`、`licenseName`、`commercialUssageName` 等 VRM 0.x 字段。缩略图以 PNG 数据 URL 的形式放在 `thumbnail` 中，因此可以直接传给 `JSON.stringify`。请在 `model:loaded` 之后调用。
 
+各字段和取值的含义请参阅[模型元信息](../guide/metadata)。
+
 ## 相机和输出
 
 | 方法                         | 返回值   | 说明                                                                                   |

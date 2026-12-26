@@ -34,6 +34,12 @@ import { useVrmCamera } from '@/composables/useVrmCamera';
 import { useVrmExpressions } from '@/composables/useVrmExpressions';
 import { useVrmModel } from '@/composables/useVrmModel';
 import { useVrmScene } from '@/composables/useVrmScene';
+import { useVrmThumbnail } from '@/composables/useVrmThumbnail';
+import {
+  VRM_THUMBNAIL_MODES,
+  type VrmThumbnailMode,
+  type VrmThumbnailView
+} from '@/types/VrmThumbnailTypes';
 import { toVrmMeta } from '@/utils/vrmMeta';
 
 /** `VrmCanvas` props definition (shared by the Vue component and the Web Component). */
@@ -70,6 +76,16 @@ export const vrmCanvasProps = {
   tabindex: { type: Number },
   /** Text shown in a `<figcaption>` over the bottom of the canvas. Nothing is rendered when empty. */
   caption: { type: String },
+  /**
+   * When to show the thumbnail embedded in the model: `'loading'` until the avatar is ready,
+   * `'always'` instead of the avatar (which is not updated or drawn meanwhile), or `'never'`.
+   * Models without a thumbnail are not affected.
+   */
+  showThumbnail: {
+    type: String as PropType<VrmThumbnailMode>,
+    default: 'loading',
+    validator: (value: string) => (VRM_THUMBNAIL_MODES as readonly string[]).includes(value)
+  },
   /** Whether to show the grid helper. */
   showGrid: { type: Boolean, default: false },
   /**
@@ -208,6 +224,14 @@ export function useVrmCanvas(
   tabindex: ComputedRef<number>;
   /** Caption text (`undefined` or empty renders no `<figcaption>`). */
   caption: ComputedRef<string | undefined>;
+  /** Thumbnail shown in place of the canvas (`undefined` shows the canvas). */
+  thumbnail: ComputedRef<VrmThumbnailView | undefined>;
+  /** CSS background of the thumbnail, matching the scene's background. */
+  thumbnailBackground: ComputedRef<string>;
+  /** Handler for a thumbnail that has been decoded. */
+  handleThumbnailLoad: () => void;
+  /** Handler for a thumbnail that cannot be decoded. */
+  handleThumbnailError: () => void;
   /** Keyboard handler for the canvas (camera roll). */
   handleCanvasKeydown: (event: KeyboardEvent) => void;
   /** Public API to expose from the component instance. */
@@ -269,6 +293,17 @@ export function useVrmCanvas(
     () => props.autoBlink
   );
 
+  /** Whether the current avatar has been drawn at least once. */
+  const avatarDrawn = ref(false);
+
+  // Created before the model composable, so its watcher has the new thumbnail ready
+  // when the model starts loading.
+  const thumbnailApi = useVrmThumbnail({
+    modelData: () => props.modelData,
+    mode: () => props.showThumbnail,
+    isSettled: () => modelApi.settled.value && (!modelApi.vrm.value || avatarDrawn.value)
+  });
+
   const modelApi = useVrmModel(
     {
       modelData: () => props.modelData,
@@ -276,7 +311,7 @@ export function useVrmCanvas(
       animationWeights: () => props.animationWeights,
       loop: () => props.loop
     },
-    { getScene: () => sceneApi.scene.value },
+    { getScene: () => sceneApi.scene.value, beforeParse: thumbnailApi.whenPainted },
     {
       onModelLoading: () => {
         emit('model:loading');
@@ -286,6 +321,7 @@ export function useVrmCanvas(
         emit('model:loaded', vrm);
       },
       onModelUnloaded: () => {
+        avatarDrawn.value = false;
         expressionsApi.onModelChanged();
         emit('model:unloaded');
       },
@@ -331,9 +367,12 @@ export function useVrmCanvas(
   const renderLoop = useRenderLoop(
     () => sceneApi.renderer.value,
     (deltaSeconds, elapsedSeconds) => {
+      // The thumbnail replaces the avatar, so do not spend time on it.
+      if (props.showThumbnail === 'always' && thumbnailApi.thumbnail.value) return;
       modelApi.update(deltaSeconds, expressionsApi.apply);
       cameraApi.update();
       renderFrame(deltaSeconds, elapsedSeconds);
+      if (modelApi.vrm.value) avatarDrawn.value = true;
     }
   );
 
@@ -369,6 +408,7 @@ export function useVrmCanvas(
 
   // ---------- Lifecycle ----------
   onMounted(async () => {
+    thumbnailApi.init();
     try {
       sceneApi.init();
     } catch (error) {
@@ -389,6 +429,7 @@ export function useVrmCanvas(
 
   onUnmounted(() => {
     renderLoop.stop();
+    thumbnailApi.dispose();
     if (sceneApi.renderer.value) emit('renderer:dispose');
     canvasSizeApi.dispose();
     modelApi.dispose();
@@ -440,6 +481,11 @@ export function useVrmCanvas(
     return interaction?.enabled && interaction.roll ? 0 : -1;
   });
   const caption = computed(() => props.caption);
+  const thumbnailBackground = computed(() => {
+    if (props.bgTransparent) return 'transparent';
+    const image = props.bgImage ? `url(${JSON.stringify(props.bgImage)}) 0 0 / 100% 100% ` : '';
+    return `${image}#000`;
+  });
 
   return {
     container,
@@ -447,6 +493,10 @@ export function useVrmCanvas(
     containerStyle: canvasSizeApi.containerStyle,
     tabindex,
     caption,
+    thumbnail: thumbnailApi.thumbnail,
+    thumbnailBackground,
+    handleThumbnailLoad: thumbnailApi.handleLoad,
+    handleThumbnailError: thumbnailApi.dispose,
     handleCanvasKeydown: cameraApi.handleCanvasKeydown,
     exposed
   };

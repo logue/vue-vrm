@@ -1,0 +1,174 @@
+---
+description: Install vue-vrm, render a VRM model from a local file, and see what the package exports.
+---
+
+import { PackageManagerTabs, Prompt, Tab, Tabs } from '@rspress/core/theme';
+
+import { CdnLabel } from '../../components/CdnLabel.tsx';
+
+# Getting Started
+
+## Installation
+
+Install the component together with its peer dependencies:
+
+<PackageManagerTabs command="install vue-vrm three @pixiv/three-vrm @pixiv/three-vrm-animation" />
+
+Or let your coding agent do the setup:
+
+<Prompt
+  eyebrow="For your Agent"
+  title="Set up vue-vrm"
+  description="Copy this prompt into your coding agent to install and set up the avatar viewer."
+  prompt={[
+    'Set up vue-vrm (a VRM avatar viewer component for Vue 3) in this project.',
+    '',
+    '1. Read https://logue.dev/vue-vrm/llms.txt and open the pages you need.',
+    '2. Confirm that the project uses Vue 3, and detect its package manager from the lockfile.',
+    '3. Install vue-vrm, three, @pixiv/three-vrm, and @pixiv/three-vrm-animation with that package manager.',
+    "4. Create a viewer component that imports VrmCanvas from 'vue-vrm', reads a .vrm file chosen by the user as an ArrayBuffer, and passes it to the :model-data prop.",
+    '5. Do not bundle model files with the app or load them from a public URL. If I need to load them from a server, read the Examples pages first and ask me how the files are licensed.',
+    '6. Make sure only one version of three is installed.',
+    "7. Run the project's type check and build, and fix any errors you introduced."
+  ].join('\n')}
+/>
+
+## Minimal example
+
+Read a local file as an `ArrayBuffer` and pass it to `model-data`:
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue';
+  import { VrmCanvas } from 'vue-vrm';
+
+  const modelData = ref<ArrayBuffer>();
+
+  async function onFile(event: Event): Promise<void> {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (file) modelData.value = await file.arrayBuffer();
+  }
+</script>
+
+<template>
+  <input type="file" accept=".vrm" @change="onFile" />
+  <VrmCanvas :model-data="modelData" show-grid />
+</template>
+```
+
+The model is placed on the floor (`y = 0`) and the camera is moved so the whole model is in view.
+
+:::tip
+Setting `model-data` to a new buffer replaces the current model. Setting it to `undefined` unloads it.
+:::
+
+## Loading from a server
+
+:::warning Mind the asset licenses
+Unless you hold the copyright to the model and all of its assets (textures and so on), **do not implement code that loads the actual file directly** — for example from a public URL or from a file bundled with your app. See [Examples](../examples/) for how to deliver files safely.
+:::
+
+Fetch the bytes and read the response as an `ArrayBuffer`:
+
+```ts
+const response = await fetch('/api/vrm/my-avatar');
+if (!response.ok) throw new Error(`HTTP ${String(response.status)}`);
+modelData.value = await response.arrayBuffer();
+```
+
+See [Examples](../examples/) for server code that serves model files without exposing them as public URLs.
+
+## Package exports
+
+| Export                                                   | Description                                                                                                 |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `VrmCanvas`                                              | The Vue component.                                                                                          |
+| `VrmCanvasExposed`                                       | Type of the instance API exposed through a template ref.                                                    |
+| `useVrmCanvas`, `vrmCanvasProps`, `vrmCanvasEmits`       | The composable and the prop / emit definitions behind the component, for building your own wrapper.         |
+| `loadVrm`, `loadVRMAnimation`, `createMixerWithClips`, … | Helper functions. See [Utilities](../api/utilities).                                                        |
+| `Meta`                                                   | Package version and build date.                                                                             |
+| `vue-vrm/wc`                                             | The component wrapped with `defineCustomElement`, plus `register()`. See [Web Component](./web-components). |
+| `vue-vrm/wc-auto`                                        | Same as `vue-vrm/wc`, but registers `<vrm-canvas>` on import.                                               |
+| `vue-vrm/umd`, `vue-vrm/wc/umd`, `vue-vrm/wc-auto/umd`   | UMD builds for CommonJS / AMD loaders.                                                                      |
+
+## Using from a CDN \{#using-from-a-cdn}
+
+vue-vrm can be used without a bundler. Load the ESM files from jsDelivr or unpkg through an [import map](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/script/type/importmap):
+
+<Tabs groupId="cdn">
+<Tab label={<CdnLabel name="jsdelivr" />} value="jsdelivr">
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "vue-vrm": "https://cdn.jsdelivr.net/npm/vue-vrm@0.4/dist/index.es.js",
+      "vue": "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.prod.js",
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188/examples/jsm/",
+      "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3/lib/three-vrm.module.js",
+      "@pixiv/three-vrm-animation": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm-animation@3/lib/three-vrm-animation.module.js"
+    }
+  }
+</script>
+```
+
+</Tab>
+<Tab label={<CdnLabel name="unpkg" />} value="unpkg">
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "vue-vrm": "https://unpkg.com/vue-vrm@0.4/dist/index.es.js",
+      "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js",
+      "three": "https://unpkg.com/three@0.188/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.188/examples/jsm/",
+      "@pixiv/three-vrm": "https://unpkg.com/@pixiv/three-vrm@3/lib/three-vrm.module.js",
+      "@pixiv/three-vrm-animation": "https://unpkg.com/@pixiv/three-vrm-animation@3/lib/three-vrm-animation.module.js"
+    }
+  }
+</script>
+```
+
+</Tab>
+</Tabs>
+
+Then register the component in your app:
+
+```html
+<div id="app">
+  <input type="file" accept=".vrm" @change="onFile" />
+  <vrm-canvas :model-data="modelData" show-grid></vrm-canvas>
+</div>
+
+<script type="module">
+  import { createApp, ref } from 'vue';
+  import { VrmCanvas } from 'vue-vrm';
+
+  createApp({
+    components: { VrmCanvas },
+    setup() {
+      const modelData = ref();
+      const onFile = async event => {
+        const file = event.target.files?.[0];
+        if (file) modelData.value = await file.arrayBuffer();
+      };
+      return { modelData, onFile };
+    }
+  }).mount('#app');
+</script>
+```
+
+:::warning Load each dependency only once
+Vue's reactivity breaks when two copies of Vue are loaded, and three.js objects stop working together when two copies of `three` are loaded. Map every package to a single URL as above, use the same version for `three` and `three/addons/`, and do not use jsDelivr's `/+esm` URLs: they pin dependency versions independently for each package, which easily leads to duplicates.
+:::
+
+- `vue.esm-browser.prod.js` includes the template compiler, so in-DOM templates like the one above work.
+- The import map must come before any `<script type="module">`.
+- The `*.umd.js` builds are for CommonJS / AMD loaders and cannot be loaded with a plain `<script>` tag.
+
+## Next steps
+
+- [Usage](./usage) — sizing, background, errors, and screenshots.
+- [Animation](./animation) — play VRMA files.
